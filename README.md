@@ -1,6 +1,6 @@
 # World Bank Comprehensive Data Review
 
-An interactive, guided investigation of education investment, literacy and access to schooling, developed from Mario Portillo’s CS145 research notebook. The article defaults to the notebook’s exact saved findings, with a clearly labeled switch to a newer API analysis. It follows three questions before opening an optional comparison workspace:
+An interactive, guided investigation of education investment, literacy and access to schooling, developed from Mario Portillo’s CS145 research notebook. The article defaults to the notebook’s exact saved findings, with a clearly labeled switch to a newer API analysis. A world map opens the article. The following sections examine three questions:
 
 1. Where is youth literacy highest, and what do those countries spend on education?
 2. Where is adult literacy lowest?
@@ -26,6 +26,12 @@ Select countries in the scatterplot or top-five buttons, toggle the magnified/fu
 **Compare this country with API history** explicitly opens a detailed API comparison with a linked scatterplot, country rankings, an observation history and coverage counts. It supports region filters, a custom period, a minimum matched-year count, a single common year, country search and CSV export. The URL records changes to this comparison; section navigation retains those settings. The story’s API mode keeps its stated 2000–2025 window independently of the comparison controls. Its notebook mode preserves the original independently averaged series, whose full contributing year ranges are unknown. The story source, threshold settings and heatmap sort are also recorded in the URL.
 
 The original general explorer remains at `web/explorer.html`, linked as **Indicator library**. It contains 12,537 definitions across EdStats, WDI, Gender Statistics, Education Policy, Human Capital Index and historical Global Partnership for Education. Those are full catalogs of selected databases, including contextual measures; they are not an exhaustive inventory of every World Bank product. That catalog was retrieved October 29, 2026 and can be refreshed per database in the browser.
+
+## Editing the article
+
+Edit the headline, introduction and figure commentary in `web/index.html`. Each of the four figures has a nearby `data-commentary` block for ordinary HTML paragraphs. Add prose outside the paragraphs with IDs, which update when the reader switches data sources. The `Data and methods` section collects the detailed analysis, notebook archive, and indicator library.
+
+The website uses Solid Blue (#002244), Bright Blue (#009FDA), white, and derived blue shades for the quantitative scales. Arial is shared by the article and figures. [World Bank Group Branding and Visual Identity Guidelines, pp. 18–22](https://thedocs.worldbank.org/en/doc/723361567518322252-0060022019/original/WBGBrandingandVisualIdentityGuidelinesFebruary2016.pdf)
 
 ## Geographic view
 

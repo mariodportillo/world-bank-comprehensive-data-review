@@ -6,7 +6,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const f=(v,n=2)=>v===null||v===undefined?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
 const avg=rows=>rows.reduce((sum,r)=>sum+r.x,0)/rows.length;
 const label={youth:'Youth literacy',adult:'Adult literacy',noSchool:'No schooling'};
-const text=(x,y,value,attr='')=>`<text x="${x}" y="${y}" fill="#64726c" font-family="DM Sans,system-ui,sans-serif" font-size="11" ${attr}>${esc(value)}</text>`;
+const text=(x,y,value,attr='')=>`<text x="${x}" y="${y}" fill="#4f6273" font-family="Arial, Helvetica, sans-serif" font-size="11" ${attr}>${esc(value)}</text>`;
 function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 export function createStory({getData,notebook,onInspect,world}) {
@@ -57,34 +57,34 @@ export function createStory({getData,notebook,onInspect,world}) {
     return `<table><caption class="sr-only">${options.basis==='notebook'?'Original notebook':'API comparison'} ${label[q]} result</caption><thead><tr><th scope="col">Country</th><th scope="col">Spending<br><small>% GDP</small></th><th scope="col">${label[q]}<br><small>%</small></th>${q==='noSchool'?'<th scope="col">Adult literacy<br><small>% ages 15+</small></th>':''}</tr></thead><tbody>${(q==='noSchool'?result.rows:options.basis==='notebook'?result.rows:result.featured).map(r=>`<tr><td>${esc(r.name)}<small>${r.id}</small></td><td>${f(r.x)}</td><td>${f(r.y)}</td>${q==='noSchool'?`<td>${f(r.adult)}</td>`:''}</tr>`).join('')}</tbody></table>`;
   }
   function renderScatter(result){
-    const target=$('story-youth-chart'),W=Math.max(360,Math.min(720,target.clientWidth||600)),H=340,L=53,R=24,T=30,B=49,pw=W-L-R,ph=H-T-B;
+    const target=$('story-youth-chart'),W=Math.max(360,Math.min(930,target.clientWidth||600)),H=340,L=53,R=24,T=30,B=49,pw=W-L-R,ph=H-T-B;
     const full=$('youth-full-scale').checked,rows=result.rows,notebookMode=options.basis==='notebook';
     const min=full?0:notebookMode?99.8:Math.floor(Math.min(...rows.map(r=>r.y))/10)*10;
     const xmax=Math.max(8,Math.ceil(Math.max(...rows.map(r=>r.x))/2)*2),x=v=>L+v/xmax*pw,y=v=>T+ph-(v-min)/(100-min)*ph;
     const featured=new Set(result.featured.map(r=>r.id));
     let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Youth literacy versus education spending. ${rows.length} countries. Literacy axis ${min} to 100 percent. Select a country with Enter or Space.">`;
-    for(let i=0;i<=4;i++){const n=min+(100-min)*i/4;svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#dde2d9"/>`+text(L-10,y(n)+3,f(n,min>99?2:0),'text-anchor="end"');}
+    for(let i=0;i<=4;i++){const n=min+(100-min)*i/4;svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#d6e1e7"/>`+text(L-10,y(n)+3,f(n,min>99?2:0),'text-anchor="end"');}
     for(let i=0;i<=4;i++)svg+=text(x(xmax*i/4),H-B+21,f(xmax*i/4,1),'text-anchor="middle"');
     svg+=text(L,13,`Youth literacy (%)${min>0?' · magnified axis':''}`)+text(L+pw/2,H-5,'Education spending (% of GDP)','text-anchor="middle"');
-    for(const r of [...rows].sort((a,b)=>Number(a.id===selected.youth)-Number(b.id===selected.youth))){const active=r.id===selected.youth;svg+=`<circle class="chart-point" cx="${x(r.x)}" cy="${y(r.y)}" r="${active?7:notebookMode?6:4}" fill="${featured.has(r.id)?'#b74d34':'#387d70'}" fill-opacity="${featured.has(r.id)?1:.5}" stroke="${active?'#203f3b':'#fcfcf8'}" stroke-width="${active?2:.7}" data-story-country="${r.id}" data-story-question="youth" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'youth'))}"><title>${esc(pointLabel(r,'youth'))}</title></circle>`;
+    for(const r of [...rows].sort((a,b)=>Number(a.id===selected.youth)-Number(b.id===selected.youth))){const active=r.id===selected.youth;svg+=`<circle class="chart-point" cx="${x(r.x)}" cy="${y(r.y)}" r="${active?7:notebookMode?6:4}" fill="${featured.has(r.id)?'#0076a3':'#00638b'}" fill-opacity="${featured.has(r.id)?1:.5}" stroke="${active?'#002244':'#ffffff'}" stroke-width="${active?2:.7}" data-story-country="${r.id}" data-story-question="youth" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'youth'))}"><title>${esc(pointLabel(r,'youth'))}</title></circle>`;
       if(notebookMode||active)svg+=text(Math.max(L+16,Math.min(W-R-16,x(r.x))),Math.max(T+13,y(r.y)-13),r.id,'text-anchor="middle" pointer-events="none"');}
     target.innerHTML=svg+'</svg>';
-    $('youth-axis-note').textContent=`Literacy axis: ${f(min,min>99?1:0)}–100%. ${notebookMode?'Five ranked results are plotted; the full 192-country correlation input was not saved.':'All eligible country averages are plotted.'}`;
+    $('youth-axis-note').textContent=`Literacy axis: ${f(min,min>99?1:0)}–100%. ${notebookMode?'Five ranked results are plotted; the original correlation covered 192 country-code groups.':'All eligible country averages are plotted.'}`;
   }
   function renderBars(result){
-    const target=$('story-adult-chart'),W=Math.max(360,Math.min(720,target.clientWidth||600)),L=W<450?116:148,R=88,T=33,H=374,pw=W-L-R;
+    const target=$('story-adult-chart'),W=Math.max(360,Math.min(930,target.clientWidth||600)),L=W<450?116:148,R=88,T=33,H=374,pw=W-L-R;
     const sort=$('adult-sort').value;
     const rows=[...result.featured].sort((a,b)=>sort==='spending'?b.x-a.x:sort==='name'?a.name.localeCompare(b.name):a.y-b.y||a.name.localeCompare(b.name));
     let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Ten lowest adult-literacy averages. Bars encode literacy from 0 to 100 percent. Education spending appears as a separate numeric column. Select a country with Enter or Space.">`;
-    for(const v of [0,25,50,75,100])svg+=`<line x1="${L+v/100*pw}" y1="${T-5}" x2="${L+v/100*pw}" y2="${T+300}" stroke="#e0e5dc"/>`+text(L+v/100*pw,H-13,`${v}%`,'text-anchor="middle"');
+    for(const v of [0,25,50,75,100])svg+=`<line x1="${L+v/100*pw}" y1="${T-5}" x2="${L+v/100*pw}" y2="${T+300}" stroke="#d6e1e7"/>`+text(L+v/100*pw,H-13,`${v}%`,'text-anchor="middle"');
     svg+=text(L,13,'Adult literacy (%)')+text(W-3,13,'Spend % GDP','text-anchor="end"');
-    rows.forEach((r,i)=>{const y=T+i*30,active=r.id===selected.adult,maxName=W<450?17:23,name=r.name.length>maxName?r.name.slice(0,maxName-1)+'…':r.name;svg+=`<g class="story-bar" data-story-country="${r.id}" data-story-question="adult" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'adult'))}"><title>${esc(pointLabel(r,'adult'))}</title><rect x="0" y="${y-4}" width="${W}" height="29" fill="${active?'#eaf0e6':'transparent'}"/><rect x="${L}" y="${y+2}" width="${r.y/100*pw}" height="13" fill="${active?'#203f3b':'#b74d34'}"/>${text(L-8,y+13,name,'text-anchor="end" pointer-events="none"')}${text(L+r.y/100*pw+5,y+13,f(r.y,1),'pointer-events="none"')}${text(W-7,y+13,f(r.x),'text-anchor="end" pointer-events="none"')}</g>`;});
+    rows.forEach((r,i)=>{const y=T+i*30,active=r.id===selected.adult,maxName=W<450?17:23,name=r.name.length>maxName?r.name.slice(0,maxName-1)+'…':r.name;svg+=`<g class="story-bar" data-story-country="${r.id}" data-story-question="adult" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'adult'))}"><title>${esc(pointLabel(r,'adult'))}</title><rect x="0" y="${y-4}" width="${W}" height="29" fill="${active?'#e6f6fc':'transparent'}"/><rect x="${L}" y="${y+2}" width="${r.y/100*pw}" height="13" fill="${active?'#002244':'#0076a3'}"/>${text(L-8,y+13,name,'text-anchor="end" pointer-events="none"')}${text(L+r.y/100*pw+5,y+13,f(r.y,1),'pointer-events="none"')}${text(W-7,y+13,f(r.x),'text-anchor="end" pointer-events="none"')}</g>`;});
     target.innerHTML=svg+'</svg>';
   }
   function renderMatrix(result){
     const rows=matrixRows(result,{sort:options.sort,search:$('matrix-search').value,onlyMatches:$('matrix-matches').checked});
     const max=Math.max(12,Math.ceil(Math.max(...result.rows.map(r=>r.x))/2)*2);
-    const heat=(value,domain)=>value===null?'#f0f0eb':`rgba(56,125,112,${.08+.4*Math.min(1,value/domain)})`;
+    const heat=(value,domain)=>value===null?'#e6eaee':`rgba(0,159,218,${.08+.4*Math.min(1,value/domain)})`;
     $('matrix-count').textContent=`${rows.length} shown · ${result.featured.length} above both cutoffs · ${result.rows.length} ${options.basis==='notebook'?'saved matches in the original result':'eligible API countries'}`;
     $('matrix-sort').value=options.sort;
     $('story-noSchool-chart').innerHTML=`<div class="matrix-scroll" tabindex="0" role="region" aria-label="Country-by-indicator heatmap, scroll to inspect all countries"><table class="heatmap"><caption class="sr-only">Education spending, no schooling and adult literacy for ${rows.length} countries. Values are percentages; each column has its own color scale.</caption><thead><tr><th scope="col">Country</th><th scope="col">Spending<br><small>% GDP</small></th><th scope="col">No school<br><small>% ages 15+</small></th><th scope="col">Adult literacy<br><small>% ages 15+</small></th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr class="${r.id===selected.noSchool?'selected':''}"><td><button type="button" data-story-country="${r.id}" data-story-question="noSchool" aria-pressed="${r.id===selected.noSchool}">${esc(r.name)}</button><small>${r.id}${r.qualifies?'':' · Below cutoff'}</small></td><td style="background:${heat(r.x,max)}">${f(r.x)}</td><td style="background:${heat(r.y,100)}">${f(r.y)}</td><td style="background:${heat(r.adult,100)}">${f(r.adult)}</td></tr>`).join(''):'<tr><td colspan="4">No countries match these cutoffs and search. Show all rows or change a cutoff.</td></tr>'}</tbody></table></div>`;

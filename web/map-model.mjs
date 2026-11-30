@@ -1,7 +1,7 @@
 import {QUESTIONS} from './analysis.mjs';
 import {storyResult} from './notebook-model.mjs';
 
-export const MAP_COLORS=['#dcebe2','#afd1bf','#79b098','#468a72','#205b4d'];
+export const MAP_COLORS=['#bfeafa','#71cfef','#009FDA','#006994','#002244'];
 export const WORLD_VIEW=[0,0,1000,520];
 
 export function readMapOptions(search,data) {

@@ -60,7 +60,7 @@ function render(persist=true){
   $('coverage-warning').textContent=`Historical measure: Barro-Lee no-schooling observations in this extract end in ${metric.lastYear}. Later spending is excluded when no same-year schooling observation exists. No schooling is not the inverse of literacy.`;
   renderScatter();renderRankings();renderCountry();renderCoverage();
 }
-function axisText(x,y,text,extra=''){return `<text x="${x}" y="${y}" fill="#64726c" font-family="DM Sans,system-ui,sans-serif" font-size="10" ${extra}>${escape(text)}</text>`;}
+function axisText(x,y,text,extra=''){return `<text x="${x}" y="${y}" fill="#4f6273" font-family="Arial, Helvetica, sans-serif" font-size="10" ${extra}>${escape(text)}</text>`;}
 function renderScatter(){
   const metric=data.metrics[QUESTIONS[state.question].metric];
   if(!result.rows.length){$('scatter').innerHTML='<p class="empty">No countries meet these reporting requirements.<br>Try a wider period, fewer matched years, or another region.</p>';$('point-readout').textContent='No paired observations in this view.';return;}
@@ -70,17 +70,17 @@ function renderScatter(){
   const x=v=>L+v/xmax*pw,y=v=>T+ph-v/ymax*ph;
   const featured=new Set(result.featured.map(r=>r.id));
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Interactive scatterplot. Horizontal axis education spending as percent of GDP; vertical axis ${escape(metric.label)} as percent. ${result.rows.length} countries. Select dots with Enter or Space.">`;
-  if(state.question==='noSchool')svg+=`<rect x="${x(state.spending)}" y="${T}" width="${W-R-x(state.spending)}" height="${y(Math.min(ymax,state.noSchool))-T}" fill="#f3e8dd"/>`;
-  for(let n=0;n<=ymax;n+=20){svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#dde2d9"/>`+axisText(L-12,y(n)+3,n,'text-anchor="end"');}
+  if(state.question==='noSchool')svg+=`<rect x="${x(state.spending)}" y="${T}" width="${W-R-x(state.spending)}" height="${y(Math.min(ymax,state.noSchool))-T}" fill="#eaf6fb"/>`;
+  for(let n=0;n<=ymax;n+=20){svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#d6e1e7"/>`+axisText(L-12,y(n)+3,n,'text-anchor="end"');}
   for(let i=0;i<=5;i++){const n=xmax*i/5;svg+=axisText(x(n),H-B+22,fmt(n,n%1?1:0),'text-anchor="middle"');}
   svg+=axisText(L,T-16,`${metric.label} (${metric.unit})`)+axisText(L+pw/2,H-10,'Education spending (% of GDP)','text-anchor="middle"');
   if(state.question==='noSchool'){
-    svg+=`<line x1="${x(state.spending)}" y1="${T}" x2="${x(state.spending)}" y2="${y(0)}" stroke="#b74d34" stroke-dasharray="4 4"/><line x1="${L}" y1="${y(state.noSchool)}" x2="${W-R}" y2="${y(state.noSchool)}" stroke="#b74d34" stroke-dasharray="4 4"/>`;
+    svg+=`<line x1="${x(state.spending)}" y1="${T}" x2="${x(state.spending)}" y2="${y(0)}" stroke="#0076a3" stroke-dasharray="4 4"/><line x1="${L}" y1="${y(state.noSchool)}" x2="${W-R}" y2="${y(state.noSchool)}" stroke="#0076a3" stroke-dasharray="4 4"/>`;
   }
   const rows=[...result.rows].sort((a,b)=>Number(featured.has(a.id))-Number(featured.has(b.id))||Number(a.id===state.country)-Number(b.id===state.country));
-  for(const r of rows){const selected=r.id===state.country;svg+=`<circle class="chart-point" data-country="${escape(r.id)}" cx="${x(r.x)}" cy="${y(r.y)}" r="${selected?6:featured.has(r.id)?4.8:3.7}" fill="${featured.has(r.id)?'#b74d34':'#387d70'}" fill-opacity="${featured.has(r.id)||selected?1:.52}" stroke="${selected?'#203f3b':'#fcfcf8'}" stroke-width="${selected?2.5:.7}" tabindex="0" role="button" aria-pressed="${selected}" aria-label="${escape(pointLabel(r))}"><title>${escape(pointLabel(r))}</title></circle>`;}
+  for(const r of rows){const selected=r.id===state.country;svg+=`<circle class="chart-point" data-country="${escape(r.id)}" cx="${x(r.x)}" cy="${y(r.y)}" r="${selected?6:featured.has(r.id)?4.8:3.7}" fill="${featured.has(r.id)?'#0076a3':'#00638b'}" fill-opacity="${featured.has(r.id)||selected?1:.52}" stroke="${selected?'#002244':'#ffffff'}" stroke-width="${selected?2.5:.7}" tabindex="0" role="button" aria-pressed="${selected}" aria-label="${escape(pointLabel(r))}"><title>${escape(pointLabel(r))}</title></circle>`;}
   const selected=result.rows.find(r=>r.id===state.country);
-  if(selected)svg+=`<text x="${Math.min(W-R-22,Math.max(L+15,x(selected.x)))}" y="${Math.max(T+11,y(selected.y)-12)}" text-anchor="middle" fill="#203f3b" stroke="#fcfcf8" stroke-width="3" paint-order="stroke" font-size="11" font-weight="600" pointer-events="none">${escape(selected.id)}</text>`;
+  if(selected)svg+=`<text x="${Math.min(W-R-22,Math.max(L+15,x(selected.x)))}" y="${Math.max(T+11,y(selected.y)-12)}" text-anchor="middle" fill="#002244" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-size="11" font-weight="600" pointer-events="none">${escape(selected.id)}</text>`;
   $('scatter').innerHTML=svg+'</svg>';
   $('point-readout').textContent=selected?pointLabel(selected):'Select a country to inspect its observations.';
 }
@@ -109,11 +109,11 @@ function renderTrend(){
   const ymax=Math.max(key==='spending'?6:100,Math.ceil(Math.max(...rows.map(r=>r.value))/(key==='spending'?2:20))*(key==='spending'?2:20));
   const x=year=>L+(year-1990)/35*pw,y=value=>T+ph-value/ymax*ph;
   const left=x(result.start),right=x(result.end);
-  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escape(metric.label)} for ${escape(state.country)}, ${rows.length} observations, ${rows[0].year} to ${rows.at(-1).year}. Individual dots have value tooltips."><rect x="${Math.max(L,left-3)}" y="${T}" width="${Math.max(6,right-left)}" height="${ph}" fill="#eaf0e6"/>`;
-  for(let i=0;i<=4;i++){const n=ymax*i/4;svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#dde2d9"/>`+axisText(L-9,y(n)+3,fmt(n,n%1?1:0),'text-anchor="end"');}
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escape(metric.label)} for ${escape(state.country)}, ${rows.length} observations, ${rows[0].year} to ${rows.at(-1).year}. Individual dots have value tooltips."><rect x="${Math.max(L,left-3)}" y="${T}" width="${Math.max(6,right-left)}" height="${ph}" fill="#e6f6fc"/>`;
+  for(let i=0;i<=4;i++){const n=ymax*i/4;svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#d6e1e7"/>`+axisText(L-9,y(n)+3,fmt(n,n%1?1:0),'text-anchor="end"');}
   for(const year of [1990,2000,2010,2020,2025])svg+=axisText(x(year),H-12,year,'text-anchor="middle"');
   svg+=axisText(L,18,`${metric.label} (${metric.unit})`);
-  rows.forEach((r,i)=>{const prev=rows[i-1];if(prev&&r.year===prev.year+1)svg+=`<line x1="${x(prev.year)}" y1="${y(prev.value)}" x2="${x(r.year)}" y2="${y(r.value)}" stroke="#387d70" stroke-width="1.7"/>`;svg+=`<circle cx="${x(r.year)}" cy="${y(r.value)}" r="3.5" fill="#387d70" tabindex="0"><title>${escape(`${r.year}: ${fmt(r.value)} ${metric.unit}`)}</title></circle>`;});
+  rows.forEach((r,i)=>{const prev=rows[i-1];if(prev&&r.year===prev.year+1)svg+=`<line x1="${x(prev.year)}" y1="${y(prev.value)}" x2="${x(r.year)}" y2="${y(r.value)}" stroke="#00638b" stroke-width="1.7"/>`;svg+=`<circle cx="${x(r.year)}" cy="${y(r.value)}" r="3.5" fill="#00638b" tabindex="0"><title>${escape(`${r.year}: ${fmt(r.value)} ${metric.unit}`)}</title></circle>`;});
   $('trend').innerHTML=svg+'</svg>';
 }
 function renderCoverage(){

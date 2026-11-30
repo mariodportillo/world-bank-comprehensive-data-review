@@ -21,7 +21,7 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
   function readout(r){
     return `${r.name} · ${metricName()} ${f(r.value)} ${unit()} · ${r.state==='below'?'Below at least one cutoff · ':r.state==='missing'?'No value for this measure · ':''}${getOptions().basis==='notebook'?'Saved notebook averages; reporting years unavailable':state.metric==='adult'?`${r.adultYears.length} context ${r.adultYears.length===1?'year':'years'}: ${r.adultYears.join(', ')||'none reported'}`:`${r.n} matched ${r.n===1?'year':'years'}: ${r.years.join(', ')}`}`;
   }
-  function rowFill(r){return !r?'#dce0d8':r.state==='below'?'#f1e3d5':r.state==='missing'?'url(#map-missing-pattern)':mapColor(r.value,state.metric);}
+  function rowFill(r){return !r?'#d4dce2':r.state==='below'?'#fff0c8':r.state==='missing'?'url(#map-missing-pattern)':mapColor(r.value,state.metric);}
   function render(){
     const options=getOptions(),data=getData();
     if(state.question!=='noSchool'&&state.metric==='adult')state.metric='outcome';
@@ -34,7 +34,13 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
     $('map-threshold-controls').hidden=state.question!=='noSchool';
     $('map-spending').value=options.spending;$('map-schooling').value=options.noSchool;
     $('map-spending-value').textContent=f(options.spending,options.spending%1?1:0);$('map-schooling-value').textContent=f(options.noSchool,0);
-    $('map-source').textContent=options.basis==='notebook'?`Original notebook · ${context.total} saved countries in this result · Full reporting-year ranges unavailable`:`API comparison · ${context.total} eligible countries · Same-year pairs in 2000–2025 · Extract ${data.retrievedAt.slice(0,10)}`;
+    const groupTitles = {
+      youth: options.basis === 'notebook' ? 'The five youth-literacy leaders' : 'Countries reporting youth literacy',
+      adult: options.basis === 'notebook' ? 'The ten lowest adult-literacy averages' : 'Countries reporting adult literacy',
+      noSchool: options.basis === 'notebook' ? 'Where spending and missed schooling overlap' : 'Education spending and access to schooling'
+    };
+    $('map-heading').textContent = groupTitles[state.question];
+    $('map-source').textContent=options.basis==='notebook'?`${context.total} countries in the original notebook result. Each indicator is averaged over its available years.`:`API comparison · ${context.total} eligible countries · Same-year pairs in 2000–2025 · Extract ${data.retrievedAt.slice(0,10)}`;
     const base=world.features.map(feature=>{
       const row=rowsById.get(feature.id),active=row&&row.id===selectedId;
       const description=row?readout(row):`${feature.name} · Outside this result or selected region; no value is assigned.`;
@@ -45,8 +51,8 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
       return `<g class="map-interactive" data-map-country="${row.id}" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(description)}"><title>${esc(description)}</title><circle data-marker-hit cx="${point.point[0]}" cy="${point.point[1]}" r="12" fill="transparent"/><circle data-map-marker class="map-marker ${active?'map-marker-selected':''}" cx="${point.point[0]}" cy="${point.point[1]}" r="${active?7:5}" fill="${rowFill(row)}"/></g>`;
     }).join('');
     const selectedRow=rowsById.get(selectedId),selectedLocation=world.features.find(p=>p.id===selectedId)??world.locators.find(p=>p.id===selectedId);
-    const label=selectedRow&&selectedLocation?`<text x="${selectedLocation.point[0]}" y="${selectedLocation.point[1]-10/(1000/view[2])}" data-map-label fill="#203f3b" stroke="#fcfcf8" stroke-width="3" paint-order="stroke" text-anchor="middle" font-size="${13/(1000/view[2])}" font-family="DM Sans,system-ui,sans-serif" font-weight="700" pointer-events="none">${selectedId}</text>`:'';
-    host.innerHTML=`<svg viewBox="${view.join(' ')}" role="group" aria-label="Interactive Equal Earth world map. Colors show ${esc(metricName().toLowerCase())}. Gray means outside the selected result or region. Use country buttons or the country finder; navigation buttons zoom and pan."><defs><pattern id="map-missing-pattern" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" fill="#f8faf5"/><path d="M0 5L5 0" stroke="#acb9ae" stroke-width="1"/></pattern></defs><rect class="map-ocean" x="0" y="0" width="1000" height="520"/>${base}${markers}${label}</svg>`;
+    const label=selectedRow&&selectedLocation?`<text x="${selectedLocation.point[0]}" y="${selectedLocation.point[1]-10/(1000/view[2])}" data-map-label fill="#002244" stroke="#ffffff" stroke-width="3" paint-order="stroke" text-anchor="middle" font-size="${13/(1000/view[2])}" font-family="Arial, Helvetica, sans-serif" font-weight="700" pointer-events="none">${selectedId}</text>`:'';
+    host.innerHTML=`<svg viewBox="${view.join(' ')}" role="group" aria-label="Interactive Equal Earth world map. Colors show ${esc(metricName().toLowerCase())}. Gray means outside the selected result or region. Use country buttons or the country finder; navigation buttons zoom and pan."><defs><pattern id="map-missing-pattern" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" fill="#f8fafc"/><path d="M0 5L5 0" stroke="#8496a4" stroke-width="1"/></pattern></defs><rect class="map-ocean" x="0" y="0" width="1000" height="520"/>${base}${markers}${label}</svg>`;
     updateView();renderLegend();renderCountries();renderDetail();
     const located=locatedMapRows(world,context.colored);
     $('map-coverage').textContent=`${context.colored.length} colored countries in this region/result: ${located.polygons.length} outlines and ${located.points.length} capital ${located.points.length===1?'locator':'locators'}.${context.missing.length?` ${context.missing.length} lack this measure.`:''}${context.below.length?` ${context.below.length} are muted below a cutoff.`:''}${located.unlocated.length?` ${located.unlocated.length} have no map location and remain available in the country finder.`:''}`;

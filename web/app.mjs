@@ -3,7 +3,7 @@ import {latestRows, csvFor, readSelection} from './data-utils.mjs';
 
 const $ = id => document.getElementById(id);
 const client = createWorldBankClient({timeoutMs: 60000, retries: 2});
-const colors = ['#2b668d','#c08343','#5e8b6d','#a26080','#796ba0','#429998','#b06759','#76863e'];
+const colors = ['#002244','#009FDA','#E16A2D','#872B90','#006450','#98252B','#B88C1D','#614776'];
 const number = new Intl.NumberFormat('en', {maximumFractionDigits: 3});
 const option = (value, label) => new Option(label, value);
 let catalog, countries, displayed, pending, queryVersion = 0;
