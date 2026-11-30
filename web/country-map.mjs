@@ -1,4 +1,4 @@
-import {MAP_COLORS,WORLD_VIEW,readMapOptions,mapColor,mapData,locatedMapRows,clampMapView,zoomMapView,countryMapView} from './map-model.mjs';
+import {MAP_COLORS,WORLD_VIEW,readMapOptions,mapColor,mapData,locatedMapRows,clampMapView,zoomMapView,countryMapView} from './map-model.mjs?v=map-pinch';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -154,7 +154,8 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
     if(country&&['Enter',' '].includes(event.key)){event.preventDefault();choose(country.dataset.mapCountry,true,true);}
     if(event.key==='Escape'&&!popup.hidden)$('map-popup-close').click();
   });
-  host.addEventListener('pointerdown',event=>{suppressClick=false;if(event.button!==0||event.target.closest('#map-popup'))return;drag={x:event.clientX,y:event.clientY,view:[...view],pointer:event.pointerId,svg:host.querySelector('svg'),moving:false};});
+  let pinch=null,trackpadGesture=null;
+  host.addEventListener('pointerdown',event=>{if(pinch)return;suppressClick=false;if(event.button!==0||event.target.closest('#map-popup'))return;drag={x:event.clientX,y:event.clientY,view:[...view],pointer:event.pointerId,svg:host.querySelector('svg'),moving:false};});
   host.addEventListener('pointermove',event=>{
     if(!drag||event.pointerId!==drag.pointer)return;
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
@@ -164,6 +165,62 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
   });
   function endDrag(){if(!drag)return;suppressClick=drag.moving;drag.svg.classList.remove('is-panning');if(drag.svg.hasPointerCapture(drag.pointer))drag.svg.releasePointerCapture(drag.pointer);drag=null;}
   host.addEventListener('pointerup',endDrag);host.addEventListener('pointercancel',endDrag);host.addEventListener('pointerleave',()=>{if(drag&&!drag.moving)drag=null;});
+  function mapAnchor(clientX,clientY){
+    const rect=host.querySelector('svg').getBoundingClientRect();
+    return Number.isFinite(clientX)&&Number.isFinite(clientY)
+      ? [(clientX-rect.left)/rect.width,(clientY-rect.top)/rect.height]
+      : [.5,.5];
+  }
+  function trackpadZoom(event){
+    // Chromium and Firefox expose trackpad pinch as a Ctrl-modified wheel event.
+    if(!event.ctrlKey||!host.querySelector('svg'))return;
+    event.preventDefault();
+    if(trackpadGesture)return;
+    const scale=event.deltaMode===1?16:event.deltaMode===2?host.clientHeight:1;
+    view=zoomMapView(view,Math.exp(-event.deltaY*scale*.01),mapAnchor(event.clientX,event.clientY));
+    updateView();
+  }
+  host.addEventListener('wheel',trackpadZoom,{passive:false});
+
+  function touchGeometry(touches){
+    const [first,second]=touches;
+    return {
+      distance:Math.max(1,Math.hypot(second.clientX-first.clientX,second.clientY-first.clientY)),
+      anchor:mapAnchor((first.clientX+second.clientX)/2,(first.clientY+second.clientY)/2)
+    };
+  }
+  host.addEventListener('touchstart',event=>{
+    if(event.touches.length!==2||!host.querySelector('svg')||event.target.closest('#map-popup'))return;
+    event.preventDefault();
+    endDrag();
+    suppressClick=true;
+    pinch={view:[...view],...touchGeometry(event.touches)};
+  },{passive:false});
+  host.addEventListener('touchmove',event=>{
+    if(!pinch||event.touches.length!==2)return;
+    event.preventDefault();
+    const {distance,anchor}=touchGeometry(event.touches);
+    view=zoomMapView(pinch.view,distance/pinch.distance,pinch.anchor,anchor);
+    updateView();
+  },{passive:false});
+  for(const type of ['touchend','touchcancel']){
+    host.addEventListener(type,event=>{if(event.touches.length<2)pinch=null;});
+  }
+
+  // Safari on macOS sends gesture events for trackpad pinches.
+  host.addEventListener('gesturestart',event=>{
+    if(pinch||!host.querySelector('svg'))return;
+    event.preventDefault();
+    trackpadGesture={view:[...view],anchor:mapAnchor(event.clientX,event.clientY)};
+  },{passive:false});
+  host.addEventListener('gesturechange',event=>{
+    if(!trackpadGesture)return;
+    event.preventDefault();
+    view=zoomMapView(trackpadGesture.view,event.scale,trackpadGesture.anchor);
+    updateView();
+  },{passive:false});
+  host.addEventListener('gestureend',()=>{trackpadGesture=null;});
+
   document.querySelectorAll('[data-map-action]').forEach(button=>button.addEventListener('click',()=>{
     const action=button.dataset.mapAction;
     if(action==='reset')view=[...WORLD_VIEW];else if(action==='zoom-in'||action==='zoom-out')view=zoomMapView(view,action==='zoom-in'?1.6:1/1.6);

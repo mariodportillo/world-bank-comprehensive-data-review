@@ -214,6 +214,7 @@ main, footer {
 .map-country-card {
   width: 100%;
   max-width: 46rem;
+  margin-inline: auto;
   margin-block: .5rem 1rem;
   padding: clamp(1rem, 3vw, 2.25rem);
   border: 1px solid var(--line);

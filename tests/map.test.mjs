@@ -68,3 +68,10 @@ test('the prepared basemap has finite projected geometry, stable country identif
  assert.equal(world.features.find(f=>f.key==='FRA').id,'FRA');assert.equal(world.features.find(f=>f.key==='NOR').id,'NOR');assert.equal(world.features.find(f=>f.key==='KOS').id,'XKX');
  assert.ok(world.sources.boundaries.includes(world.sourceCommit));assert.ok(world.sources.locations.startsWith('https://api.worldbank.org/'));
 });
+
+test('pinch zoom keeps the point under the fingers and supports moving the midpoint',()=>{
+ const view=[250,130,500,260];
+ assert.deepEqual(zoomMapView(view,2,[.25,.75]),[312.5,227.5,250,130]);
+ assert.deepEqual(zoomMapView(view,2,[.25,.75],[.5,.5]),[250,260,250,130]);
+ assert.deepEqual(zoomMapView(view,.5,[.25,.75]),WORLD_VIEW);
+});

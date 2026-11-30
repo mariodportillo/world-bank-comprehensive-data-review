@@ -34,9 +34,13 @@ export function clampMapView([x,y,width]) {
   const w=Math.max(125,Math.min(1000,Number.isFinite(width)?width:1000)),h=w*.52;
   return [Math.max(0,Math.min(1000-w,Number.isFinite(x)?x:0)),Math.max(0,Math.min(520-h,Number.isFinite(y)?y:0)),w,h];
 }
-export function zoomMapView(view,factor) {
+export function zoomMapView(view,factor,anchor=[.5,.5],destination=anchor) {
   const width=Math.max(125,Math.min(1000,view[2]/factor));
-  return clampMapView([view[0]+(view[2]-width)/2,view[1]+(view[3]-width*.52)/2,width]);
+  return clampMapView([
+    view[0]+view[2]*anchor[0]-width*destination[0],
+    view[1]+view[3]*anchor[1]-width*.52*destination[1],
+    width
+  ]);
 }
 export function countryMapView(world,id) {
   const feature=world.features.find(f=>f.id===id),point=world.locators.find(p=>p.id===id);

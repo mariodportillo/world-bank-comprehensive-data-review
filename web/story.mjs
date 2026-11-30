@@ -1,5 +1,5 @@
 import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs';
-import {createCountryMap} from './country-map.mjs';
+import {createCountryMap} from './country-map.mjs?v=map-pinch';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

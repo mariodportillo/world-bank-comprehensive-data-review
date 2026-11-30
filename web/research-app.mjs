@@ -1,6 +1,6 @@
 import {QUESTIONS, DEFAULTS, readState, compare, indexMetric, analyticalCSV} from './analysis.mjs';
 import {createWorldBankClient} from './world-bank.mjs';
-import {createStory} from './story.mjs';
+import {createStory} from './story.mjs?v=map-pinch';
 import {createArchive} from './notebook-archive.mjs';
 
 const $=id=>document.getElementById(id);
