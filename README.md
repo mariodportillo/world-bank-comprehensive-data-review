@@ -1,6 +1,6 @@
 # World Bank Comprehensive Data Review
 
-An interactive, guided investigation of education investment, literacy and access to schooling, developed from Mario Portillo’s CS145 research notebook. The article defaults to the notebook’s exact saved findings, with a clearly labeled switch to a newer API analysis. A world map opens the article. The following sections examine three questions:
+An interactive, guided investigation of education investment, literacy and access to schooling, developed from Mario Portillo’s CS145 research notebook. The article defaults to World Bank API data, with the notebook’s exact saved findings available for comparison. A world map opens the article. The following sections examine three questions:
 
 1. Where is youth literacy highest, and what do those countries spend on education?
 2. Where is adult literacy lowest?
@@ -19,7 +19,7 @@ Use Node.js 20 or later. There are no npm dependencies.
 npm run dev
 ```
 
-Open http://127.0.0.1:4173. Start with **Original notebook findings**: the youth top five, adult bottom ten, original correlations and all 35 threshold matches. Switch to **API matched-year comparison** to change all three story charts and accompanying findings together.
+Open http://127.0.0.1:4173. Switch to **Original notebook comparison**: the youth top five, adult bottom ten, original correlations and all 35 threshold matches. Switch to **World Bank API** to change all three story charts and accompanying findings together.
 
 Select countries in the scatterplot or top-five buttons, toggle the magnified/full literacy axis, reorder the adult-literacy bars by spending or literacy, or search/sort/filter the country-by-indicator heatmap. The two sliders use strict greater-than cutoffs. The notebook heatmap contains only the 35 original matches; reducing cutoffs cannot recover countries the original query omitted. Experiments in this view use rounded saved values.
 
@@ -35,7 +35,7 @@ The website uses Solid Blue (#002244), Bright Blue (#009FDA), white, and derived
 
 ## Geographic view
 
-The **Map** section is a fourth, linked visualization. It defaults to the notebook’s complete 35-country spending/no-schooling result. The map and article share the notebook/API source switch and threshold settings. Select a different country group to map the youth top five or adult bottom ten; API mode uses the full eligible sample for that question. Change the color measure between the selected outcome, spending as % GDP, and (for the schooling group) adult-literacy context.
+The **Map** section is a fourth, linked visualization. It defaults to the World Bank API spending and no-schooling comparison. Hatching identifies countries without matched reporting years or a value for the selected measure. The map and article share the notebook/API source switch and threshold settings. Select a different country group to map the youth top five or adult bottom ten; API mode uses the full eligible sample for that question. Change the color measure between the selected outcome, spending as % GDP, and (for the schooling group) adult-literacy context.
 
 Use the region filter, country-name/code finder, keyboard-selectable country shapes, zoom/pan buttons, drag-to-pan, reset, and **Zoom to this country**. Selection updates the corresponding article chapter. **Compare with API history** opens the separately labeled analytical workspace for that country. Map group, metric, region, selected country and cutoff-muting settings are recorded in the URL alongside the story settings. Regions follow the saved World Bank country catalog.
 

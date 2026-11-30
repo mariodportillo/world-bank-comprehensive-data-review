@@ -3,7 +3,7 @@ import {compare, DEFAULTS, QUESTIONS} from './analysis.mjs';
 export function readStoryOptions(search='') {
   const p=new URLSearchParams(search);
   const number=(key,fallback,max)=>p.has(key)&&p.get(key).trim()!==''&&Number.isFinite(Number(p.get(key)))&&Number(p.get(key))>=0&&Number(p.get(key))<=max?Number(p.get(key)):fallback;
-  return {basis:p.get('basis')==='api'?'api':'notebook', spending:number('storySpending',4,12), noSchool:number('storySchooling',10,80), sort:['noSchool','spending','adult','name'].includes(p.get('storySort'))?p.get('storySort'):'noSchool'};
+  return {basis:p.get('basis')==='notebook'?'notebook':'api', spending:number('storySpending',4,12), noSchool:number('storySchooling',10,80), sort:['noSchool','spending','adult','name'].includes(p.get('storySort'))?p.get('storySort'):'noSchool'};
 }
 
 /** Notebook correlations are saved full-sample outputs, never recomputed from ranked subsets. */

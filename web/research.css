@@ -172,3 +172,32 @@ main, footer {
   .heatmap th, .heatmap td, .heatmap td button { padding-inline: 3px; font-size: 12px; }
   .commentary { margin-block: 22px; }
 }
+
+.map-live-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; }
+#map-refresh { padding: 7px 12px; background: var(--wash); font-weight: 600; }
+#map-live-status { color: var(--muted); font-size: 13px; }
+.map-toolbar button { min-width: 42px; min-height: 42px; font-size: 20px; }
+.map-toolbar button:last-of-type { font-size: 13px; }
+.country-map { position: relative; }
+.country-map svg { cursor: grab; }
+.country-map svg.is-panning, .country-map svg.is-panning * { cursor: grabbing; }
+#map-popup {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-width: min(300px, calc(100% - 12px));
+  padding: 12px 32px 12px 14px;
+  transform: translate(-50%, calc(-100% - 12px));
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--bright-blue);
+  border-radius: 4px;
+  box-shadow: 0 4px 18px #00224430;
+  line-height: 1.35;
+}
+#map-popup.map-popup-below { transform: translate(-50%, 12px); }
+#map-popup-name { font-size: 17px; }
+#map-popup p { margin: 4px 0 0; }
+#map-popup-scope { font-size: 12px; color: var(--muted); }
+#map-popup-close { position: absolute; top: 6px; right: 6px; border: 0; font-size: 20px; line-height: 1; }

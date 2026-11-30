@@ -51,7 +51,7 @@ export function createStory({getData,notebook,onInspect,world}) {
     $('story-noSchool-finding').textContent=archived?`The original query returned 35 countries with spending above 4% of GDP and no schooling above 10%. At your cutoffs, ${schooling.featured.length} of those 35 saved countries qualify. Yemen’s original averages are 8.01% spending, 82.22% no schooling and 45.59% adult literacy.`:`${schooling.featured.length} of ${schooling.rows.length} eligible API countries exceed both cutoffs. Their comparisons use same-year observations within 2000–${Math.min(2025,data.metrics.noSchool.lastYear)}.`;
     $('story-noSchool-caution').textContent=archived?'The 35 rows are the original filtered result, not all countries. Lowering cutoffs cannot reveal countries excluded by the original SQL. Experiments use rounded saved values; the full original result remains available below.':'The API’s Barro-Lee no-schooling series ends in 2010. This is a historical attainment comparison, not a description of today’s schooling.';
     $('story-youth-countries').innerHTML=youth.featured.map(r=>`<button type="button" data-story-country="${r.id}" data-story-question="youth" aria-pressed="${r.id===selected.youth}">${esc(r.name)}</button>`).join('');
-    renderScatter(youth);renderBars(adult);renderMatrix(schooling);countryMap?.render(selected);
+    renderScatter(youth);renderBars(adult);renderMatrix(schooling);countryMap?.render();
   }
   function evidence(q,result){
     return `<table><caption class="sr-only">${options.basis==='notebook'?'Original notebook':'API comparison'} ${label[q]} result</caption><thead><tr><th scope="col">Country</th><th scope="col">Spending<br><small>% GDP</small></th><th scope="col">${label[q]}<br><small>%</small></th>${q==='noSchool'?'<th scope="col">Adult literacy<br><small>% ages 15+</small></th>':''}</tr></thead><tbody>${(q==='noSchool'?result.rows:options.basis==='notebook'?result.rows:result.featured).map(r=>`<tr><td>${esc(r.name)}<small>${r.id}</small></td><td>${f(r.x)}</td><td>${f(r.y)}</td>${q==='noSchool'?`<td>${f(r.adult)}</td>`:''}</tr>`).join('')}</tbody></table>`;
@@ -99,7 +99,7 @@ export function createStory({getData,notebook,onInspect,world}) {
     const matrix=$('story-noSchool-chart').querySelector('.matrix-scroll');if(matrix)matrix.scrollTop=matrixScroll;
     if(keyboard)document.querySelector(`[data-story-question="${q}"][data-story-country="${id}"]`)?.focus({preventScroll:true});
   }
-  document.querySelectorAll('[data-basis]').forEach(button=>button.addEventListener('click',()=>{options.basis=button.dataset.basis;$('youth-full-scale').checked=options.basis==='api';persist();render();}));
+  document.querySelectorAll('[data-basis]').forEach(button=>button.addEventListener('click',()=>{if(options.basis===button.dataset.basis)return;options.basis=button.dataset.basis;$('youth-full-scale').checked=options.basis==='api';persist();render();}));
   document.querySelectorAll('.story-chapter').forEach(chapter=>{
     const choose=e=>{const point=e.target.closest('[data-story-country]');if(!point)return;if(e.type==='keydown'&&(!['Enter',' '].includes(e.key)||point.tagName==='BUTTON'))return;e.preventDefault();select(point.dataset.storyQuestion,point.dataset.storyCountry,e.type==='keydown'||point.tagName==='BUTTON');};
     chapter.addEventListener('click',choose);chapter.addEventListener('keydown',choose);

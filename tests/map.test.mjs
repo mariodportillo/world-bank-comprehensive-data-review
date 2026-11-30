@@ -46,7 +46,7 @@ test('switching source changes map membership and matches the story analysis',()
 test('map URL settings reject unknown codes, invalid measures and non-existent regions',()=>{
  assert.deepEqual(readMapOptions('',data),{...defaults,country:null});assert.equal(readMapOptions('?mapQuestion=__proto__',data).question,'noSchool');
  const p=readMapOptions('?mapQuestion=youth&mapMetric=adult&mapRegion=bad&mapCountry=ZZZ&mapMatches=false',data);
- assert.equal(p.question,'youth');assert.equal(p.metric,'outcome');assert.equal(p.region,'all');assert.equal(p.country,null);assert.equal(p.onlyMatches,false);
+ assert.equal(p.question,'youth');assert.equal(p.metric,'adult');assert.equal(p.region,'all');assert.equal(p.country,null);assert.equal(p.onlyMatches,false);
  const good=readMapOptions('?mapQuestion=noSchool&mapMetric=spending&mapRegion=SSF&mapCountry=SWZ',data);assert.equal(good.country,'SWZ');assert.equal(good.region,'SSF');
 });
 test('pan and zoom remain inside the canvas and honor the 1–8× zoom bounds',()=>{

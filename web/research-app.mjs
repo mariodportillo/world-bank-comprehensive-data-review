@@ -131,6 +131,9 @@ function historicalTable(){
   $('historical-table').innerHTML=`<table><thead><tr><th>Country</th><th>Avg. spending<br><small>% GDP</small></th><th>Avg. ${noSchool?'no education':'literacy'}<br><small>%</small></th>${noSchool?'<th>Avg. adult literacy<br><small>%</small></th>':''}</tr></thead><tbody>${rows.map(r=>`<tr><td>${escape(r.country_name)} <small>${escape(r.country_code)}</small></td><td>${escape(r.avg_GDP_spend)}</td><td>${escape(noSchool?r.avg_15_plus_no_education_percent:r.avg_literacy_rate)}</td>${noSchool?`<td>${escape(r.avg_literacy_rate)}</td>`:''}</tr>`).join('')}</tbody></table>`;
 }
 async function refresh(){
+  if(controller)return;
+  $('map-refresh').disabled=true;
+  $('map-live-status').textContent='Contacting the World Bank API. Showing the available data while it loads.';
   controller=new AbortController();$('refresh').disabled=true;$('cancel').hidden=false;$('error').hidden=true;
   $('data-status').textContent='Refreshing all four series for 1990–2025… Current data remains visible.';
   try{
@@ -150,15 +153,17 @@ async function refresh(){
         indexMetric(next.metrics[key]);
       }
     }
-    controller.signal.throwIfAborted();next.metadataRetrievedAt=metadataDate;next.retrievedAt=new Date().toISOString();next.requests=requests;
+    controller.signal.throwIfAborted();next.metadataRetrievedAt=metadataDate;next.retrievedAt=new Date().toISOString();next.requests=requests;next.sessionLive=true;
     data=next;live=true;render(false);renderStory();renderMetadata();status();
+    $('map-live-status').textContent='World Bank data refreshed in this session.';
   }catch(error){
     status();$('error').hidden=false;$('error').textContent=controller.signal.aborted?'Refresh canceled. The previous extract remains visible.':`Could not complete the API refresh. The previous extract remains visible. ${error.message}`;
-  }finally{$('refresh').disabled=false;$('cancel').hidden=true;controller=null;}
+    $('map-live-status').textContent=controller.signal.aborted?'Refresh canceled. Showing the previous API data.':'Live refresh failed. Showing the previous API data. Try refreshing again.';
+  }finally{$('map-refresh').disabled=false;$('refresh').disabled=false;$('cancel').hidden=true;controller=null;}
 }
 function renderStory(){story?.render();}
 function openComparison(question,country,options,follow){
-  state={...DEFAULTS,question,country:country??'MEX',spending:options.spending,noSchool:options.noSchool};
+  state={...state,question,country:country??state.country};
   $('deep-dive').open=true;$('country-search').value='';$('show-all').checked=false;render();
   (follow?document.querySelector('.country-panel'):$('comparison')).scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -183,6 +188,12 @@ async function init(){
     $('rankings').addEventListener('click',e=>{const button=e.target.closest('button[data-country]');if(button)selectCountry(button.dataset.country);});
     $('country-select').addEventListener('change',()=>selectCountry($('country-select').value));
     $('country-search').addEventListener('input',renderRankings);$('show-all').addEventListener('change',renderRankings);$('trend-metric').addEventListener('change',renderTrend);
+    $('map-refresh').addEventListener('click',()=>{
+      document.querySelector('.map-basis [data-basis="api"]').click();
+      refresh();
+    });
+    document.querySelectorAll('[data-basis="api"]').forEach(button=>button.addEventListener('click',()=>{if(!live)refresh();}));
+    if(new URLSearchParams(location.search).get('basis')!=='notebook')refresh();
     $('refresh').addEventListener('click',refresh);$('cancel').addEventListener('click',()=>controller?.abort(new DOMException('User canceled','AbortError')));
     $('export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([analyticalCSV(result,state,data)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`world-bank-${state.question}-${result.start}-${result.end}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
     window.addEventListener('hashchange',()=>{if(location.hash.includes('=')){state=readState(location.hash,data);$('deep-dive').open=true;render(false);}});

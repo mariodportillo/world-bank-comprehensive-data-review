@@ -42,9 +42,10 @@ test('switching source changes the method and sample, retaining notebook results
  assert.equal(notebookResult(notebook,'noSchool').featured.length,35);
 });
 test('story bookmarks default to the notebook and validate numeric cutoffs',()=>{
- assert.deepEqual(readStoryOptions(''),{basis:'notebook',spending:4,noSchool:10,sort:'noSchool'});
+ assert.equal(readStoryOptions('?basis=notebook').basis,'notebook');
+ assert.deepEqual(readStoryOptions(''),{basis:'api',spending:4,noSchool:10,sort:'noSchool'});
  assert.deepEqual(readStoryOptions('?basis=api&storySpending=0&storySchooling=80&storySort=spending'),{basis:'api',spending:0,noSchool:80,sort:'spending'});
- assert.deepEqual(readStoryOptions('?basis=other&storySpending=NaN&storySchooling=-1&storySort=bad'),{basis:'notebook',spending:4,noSchool:10,sort:'noSchool'});
+ assert.deepEqual(readStoryOptions('?basis=other&storySpending=NaN&storySchooling=-1&storySort=bad'),{basis:'api',spending:4,noSchool:10,sort:'noSchool'});
 });
 test('all 26 saved tables are archived, including zero-row audits and both mortality ranking outputs',()=>{
  assert.equal(archive.outputs.length,26);assert.equal(archive.outputs.reduce((n,t)=>n+t.rows.length,0),884);

@@ -7,7 +7,7 @@ export const WORLD_VIEW=[0,0,1000,520];
 export function readMapOptions(search,data) {
   const p=new URLSearchParams(search);
   const question=Object.hasOwn(QUESTIONS,p.get('mapQuestion'))?p.get('mapQuestion'):'noSchool';
-  return {question,metric:['outcome','spending','adult'].includes(p.get('mapMetric'))&&(p.get('mapMetric')!=='adult'||question==='noSchool')?p.get('mapMetric'):'outcome',
+  return {question,metric:['outcome','spending','adult'].includes(p.get('mapMetric'))?p.get('mapMetric'):'outcome',
     region:data.countries.some(c=>c.regionId===p.get('mapRegion'))?p.get('mapRegion'):'all',
     country:data.countries.some(c=>c.id===p.get('mapCountry'))?p.get('mapCountry'):null,
     onlyMatches:p.get('mapMatches')!=='false'};
