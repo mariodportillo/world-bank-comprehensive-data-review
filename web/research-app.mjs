@@ -64,7 +64,7 @@ function axisText(x,y,text,extra=''){return `<text x="${x}" y="${y}" fill="#4f62
 function renderScatter(){
   const metric=data.metrics[QUESTIONS[state.question].metric];
   if(!result.rows.length){$('scatter').innerHTML='<p class="empty">No countries meet these reporting requirements.<br>Try a wider period, fewer matched years, or another region.</p>';$('point-readout').textContent='No paired observations in this view.';return;}
-  const W=Math.max(360,Math.min(750,$('scatter').clientWidth||650)),H=380,L=48,R=24,T=34,B=60,pw=W-L-R,ph=H-T-B;
+  const W=Math.max(360,$('scatter').clientWidth||650),H=Math.max(380,Math.min(500,W*.35)),L=48,R=24,T=34,B=60,pw=W-L-R,ph=H-T-B;
   const xmax=Math.max(10,Math.ceil(Math.max(...result.rows.map(r=>r.x),state.question==='noSchool'?state.spending:0)/2)*2);
   const ymax=Math.max(100,Math.ceil(Math.max(...result.rows.map(r=>r.y))/20)*20);
   const x=v=>L+v/xmax*pw,y=v=>T+ph-v/ymax*ph;
@@ -97,7 +97,7 @@ function selectCountry(id){state.country=id;saveState();renderScatter();renderRa
 function renderCountry(){
   const country=data.countries.find(c=>c.id===state.country),row=result.rows.find(r=>r.id===state.country),metric=data.metrics[QUESTIONS[state.question].metric];
   $('country-select').value=state.country;$('country-heading').textContent=country?.name??'Select a country';$('country-region').textContent=`${country?.region.trim()??''} · ${country?.income??''}`;
-  $('country-values').innerHTML=row?`<div><span>${fmt(row.x)}<small>% of GDP</small></span><small>Education spending</small></div><div><span>${fmt(row.y)}<small>${escape(metric.unit)}</small></span><small>${escape(metric.label)}</small></div>${state.question==='noSchool'?`<p class="context-note">Adult literacy context: ${row.adult===null?'no observation in the matched years':`${fmt(row.adult)}% (${row.adultYears.join(', ')})`}</p>`:''}`:'<p class="context-note">This country is outside the selected geography or has insufficient matched observations. Its available history is shown alongside.</p>';
+  $('country-values').innerHTML=row?`<div><span>${fmt(row.x)}<small>% of GDP</small></span><small>Education spending</small></div><div><span>${fmt(row.y)}<small>${escape(metric.unit)}</small></span><small>${escape(metric.label)}</small></div>${state.question==='noSchool'?`<p class="context-note">Adult literacy context: ${row.adult===null?'no observation in the matched years':`${fmt(row.adult)}% (${row.adultYears.join(', ')})`}</p>`:''}`:'<p class="context-note">This country is outside the selected geography or has insufficient matched observations. Its available history is shown below.</p>';
   $('country-years').textContent=row?`${state.mode==='year'?'Reported in':'Averages use'} ${row.years.join(', ')}. ${row.n} matched ${row.n===1?'year':'years'}; no values imputed.`:'Try a wider comparison period or a different country.';
   renderTrend();
 }
@@ -105,7 +105,7 @@ function renderTrend(){
   const key=$('trend-metric').value==='outcome'?QUESTIONS[state.question].metric:$('trend-metric').value,metric=data.metrics[key];
   const rows=metric.rows.filter(r=>r[0]===state.country).map(([,year,value])=>({year,value})).sort((a,b)=>a.year-b.year);
   if(!rows.length){$('trend').innerHTML=`<p class="empty">No ${escape(metric.label.toLowerCase())} observations for this country in 1990–2025.</p>`;return;}
-  const W=Math.max(360,Math.min(850,$('trend').clientWidth||690)),H=270,L=48,R=15,T=36,B=36,pw=W-L-R,ph=H-T-B;
+  const W=Math.max(360,$('trend').clientWidth||690),H=Math.max(270,Math.min(390,W*.28)),L=48,R=15,T=36,B=36,pw=W-L-R,ph=H-T-B;
   const ymax=Math.max(key==='spending'?6:100,Math.ceil(Math.max(...rows.map(r=>r.value))/(key==='spending'?2:20))*(key==='spending'?2:20));
   const x=year=>L+(year-1990)/35*pw,y=value=>T+ph-value/ymax*ph;
   const left=x(result.start),right=x(result.end);
@@ -172,7 +172,7 @@ async function init(){
     $('region').insertAdjacentHTML('beforeend',regions.map(([id,name])=>`<option value="${escape(id)}">${escape(name)}</option>`).join(''));
     $('country-select').innerHTML=[...data.countries].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${escape(c.id)}">${escape(c.name)}</option>`).join('');
     $('supporting-links').innerHTML=[['12','BAR.NOED.25UP.ZS','No education, ages 25+'],['12','BAR.POP.1519','Population, ages 15–19 (thousands)'],['12','BAR.POP.2024','Population, ages 20–24 (thousands)'],['2','SH.DYN.MORT','Under-5 mortality (per 1,000 live births)'],['2','SH.DYN.1014','Probability of dying, ages 10–14 (per 1,000)'],['2','SH.DYN.2024','Probability of dying, ages 20–24 (per 1,000)']].map(([sourceId,code,label])=>`<a href="${escape(explorerLink({sourceId,code}))}">${escape(label)} ↗<code>${escape(code)}</code></a>`).join('');
-    if(location.search.includes('question=')||location.hash.includes('='))$('deep-dive').open=true;
+    if(location.hash==='#comparison'||location.search.includes('question=')||location.hash.includes('='))$('deep-dive').open=true;
     render(false);renderStory();renderMetadata();status();
     $('controls').addEventListener('submit',event=>{event.preventDefault();const next={...state};for(const key of ['mode','start','end','year','minYears','region','spending','noSchool'])next[key]=['mode','region'].includes(key)?$(key).value:Number($(key).value);if(next.start>next.end){$('error').textContent='First year must be no later than last year.';$('error').hidden=false;return;}state=next;$('error').hidden=true;render();});
     $('mode').addEventListener('change',()=>{const single=$('mode').value==='year';$('range-fields').hidden=single;$('minimum-field').hidden=single;$('year-field').hidden=!single;$('start').disabled=$('end').disabled=$('minYears').disabled=single;$('year').disabled=!single;});
@@ -190,6 +190,7 @@ async function init(){
     $('deep-dive').addEventListener('toggle',()=>{if($('deep-dive').open){renderScatter();renderTrend();}});
     let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{renderStory();if($('deep-dive').open){renderScatter();renderTrend();}},150);});
 
+    if (location.hash === '#comparison') $('comparison').scrollIntoView({behavior:'instant', block:'start'});
   }catch(error){$('deep-dive').open=true;$('story-data-status').textContent='The saved extract could not be loaded. Reload the page or use the indicator library.';$('error').hidden=false;$('error').textContent=`Could not initialize the research view: ${error.message}`;$('dashboard').setAttribute('aria-busy','false');}
 }
 init();

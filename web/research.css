@@ -58,18 +58,16 @@ main, footer {
   text-wrap: balance;
 }
 .map-figure { margin: 0; border-top: 2px solid var(--ink); }
-.map-plate {
-  background: #f5f9fc;
-  display: grid;
-  grid-template-columns: minmax(215px, .82fr) minmax(0, 2.45fr);
-  gap: clamp(12px, 2vw, 28px);
-  padding: clamp(18px, 2.4vw, 32px);
-  align-items: center;
+.map-plate { background: #f5f9fc; }
+.map-description { padding-block: 18px 14px; }
+.map-description h2 {
+  font-size: clamp(22px, 2.1vw, 30px);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 5px;
 }
-.map-description h2 { font-size: clamp(22px, 2.1vw, 30px); font-weight: 700; line-height: 1.13; margin-bottom: 10px; }
-.map-description .chart-note { max-width: 32ch; }
-.map-legend { gap: 5px 9px; margin-top: 20px; font-size: 11px; line-height: 1.5; }
-.map-legend-title { font-size: 12px; line-height: 1.5; margin-bottom: 3px; }
+.map-legend { gap: 6px 14px; margin-top: 12px; font-size: 12px; line-height: 1.5; }
+.map-legend-title { width: auto; font-size: 13px; line-height: 1.5; }
 .map-legend i { border: 0; }
 .country-map { border: 0; background: transparent; }
 .country-map svg { max-width: 100%; }
@@ -119,17 +117,50 @@ main, footer {
 .appendix-item > section { margin: 0; border: 0; padding: 12px 0 30px; }
 .appendix-item h2 { font-size: 27px; font-weight: 600; }
 .appendix .method-list p, .appendix .notebook-section > div > p:not(.eyebrow) { font-size: 14px; }
+/* Desktop article and evidence panels follow the same vertical reading order. */
+@media (min-width: 761px) {
+  main, footer { width: min(1680px, 89%); }
+  .article-header, .article-prose, .source-settings, .story-visual {
+    margin-inline: 0;
+    max-width: none;
+    width: 100%;
+  }
+  .article-header { padding-block: clamp(30px, 3vw, 54px) 30px; }
+  .article-header h1 { font-size: clamp(44px, 4.3vw, 80px); margin-bottom: 16px; }
+  .publication { margin-bottom: 14px; }
+  .standfirst { max-width: 76ch; font-size: clamp(18px, 1.25vw, 22px); }
+  .article-prose > p, .source-settings p, .method-list p { max-width: 74ch; }
+  .country-map {
+    width: min(100%, clamp(760px, 102vh, 1400px));
+    margin-inline: auto;
+  }
+  .map-options, .analysis-grid, .country-panel, .notebook-section, .methods-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map-detail { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  .map-detail > input, .map-detail > select, #country-select, #country-search {
+    display: block;
+    max-width: 36rem;
+  }
+  .map-detail .country-values, .country-overview .country-values { max-width: 32rem; }
+  .story-visual svg text, .scatter svg text, .trend svg text { font-size: 13px; }
+  .story-sliders, .matrix-controls { max-width: 62rem; }
+  .matrix-scroll, .ranking-panel .table-scroll { max-height: clamp(360px, 54vh, 620px); }
+  .heatmap td, .ranking-panel td { font-variant-numeric: tabular-nums; }
+  .scatter-panel, .country-overview { border-right: 0; border-bottom: 1px solid var(--line); }
+  .ranking-panel th, .ranking-panel td button, .ranking-panel .checkbox, .research .chart-note,
+  .research .controls label, .research .text-button { font-size: 13px; }
+  .ranking-panel td { font-size: 14px; }
+  .ranking-panel td small, .panel-heading p, .data-bar { font-size: 12px; }
+  .method-list, .notebook-results { max-width: 78ch; }
+}
 @media (max-width: 760px) {
   main, footer { width: calc(100% - 36px); }
   .article-header { padding: 34px 0 26px; }
   .publication { font-size: 10px; gap: 8px; margin-bottom: 16px; }
   .article-header h1 { letter-spacing: -.045em; }
-  .map-plate { grid-template-columns: 1fr; gap: 0; padding: 15px 12px 10px; }
-  .map-description { display: contents; }
-  .map-description h2 { margin-bottom: 5px; }
-  .map-description .chart-note { max-width: none; }
-  .map-legend { order: 2; margin-top: 6px; }
-  .country-map { margin-top: 8px; }
+  .map-description { padding-block: 12px; }
+  .map-legend-title { width: 100%; }
   .country-map svg { min-height: 0; aspect-ratio: 1000 / 520; }
   .map-options { grid-template-columns: 1fr; gap: 18px; }
   .map-detail { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); }

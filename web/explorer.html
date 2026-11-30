@@ -21,22 +21,36 @@
       <aside class="controls">
         <h2>Build a comparison</h2>
         <form id="query-form">
-          <label for="source">Database</label>
-          <select id="source" name="source" required></select>
-          <label for="search">Find an indicator</label>
-          <input id="search" type="search" placeholder="Name or indicator code" autocomplete="off">
-          <label for="indicator">Indicator <span id="match-count" class="muted"></span></label>
-          <select id="indicator" required></select>
-          <label for="countries">Countries <span class="muted">Choose up to 8</span></label>
-          <select id="countries" multiple size="6" aria-describedby="country-help" required></select>
-          <small id="selected-countries" aria-live="polite"></small>
-          <small id="country-help">Hold ⌘ on Mac or Ctrl on Windows to select several countries.</small>
-          <div class="year-fields">
-            <div><label for="start-year">First year</label><input id="start-year" type="number" min="1800" max="2100" value="2010" required></div>
-            <div><label for="end-year">Last year</label><input id="end-year" type="number" min="1800" max="2100" value="2025" required></div>
+          <div class="indicator-fields">
+            <div class="query-field">
+              <label for="source">Database</label>
+              <select id="source" name="source" required></select>
+            </div>
+            <div class="query-field">
+              <label for="search">Find an indicator</label>
+              <input id="search" type="search" placeholder="Name or indicator code" autocomplete="off">
+            </div>
+            <div class="query-field">
+              <label for="indicator">Indicator <span id="match-count" class="muted"></span></label>
+              <select id="indicator" required></select>
+            </div>
           </div>
-          <button id="apply" class="primary" type="submit">Explore data <span aria-hidden="true">→</span></button>
-          <button id="cancel" type="button" hidden>Cancel request</button>
+          <div class="selection-fields">
+            <div class="query-field">
+              <label for="countries">Countries <span class="muted">Choose up to 8</span></label>
+              <select id="countries" multiple size="6" aria-describedby="country-help" required></select>
+              <small id="selected-countries" aria-live="polite"></small>
+              <small id="country-help">Hold ⌘ on Mac or Ctrl on Windows to select several countries.</small>
+            </div>
+            <div>
+              <div class="year-fields">
+                <div><label for="start-year">First year</label><input id="start-year" type="number" min="1800" max="2100" value="2010" required></div>
+                <div><label for="end-year">Last year</label><input id="end-year" type="number" min="1800" max="2100" value="2025" required></div>
+              </div>
+              <button id="apply" class="primary" type="submit">Explore data <span aria-hidden="true">→</span></button>
+              <button id="cancel" type="button" hidden>Cancel request</button>
+            </div>
+          </div>
         </form>
         <p class="catalog-note" id="catalog-note"></p>
         <button id="refresh-catalog" type="button" class="text-button">Refresh this database’s indicators</button>

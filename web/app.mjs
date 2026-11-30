@@ -62,7 +62,9 @@ function drawChart(result) {
   $('chart').replaceChildren(); $('legend').replaceChildren();
   const valid = result.rows.filter(r => r.value !== null && Number.isFinite(r.value) && Number.isInteger(r.year));
   if (!valid.length) { $('chart').append(element('p', 'No observations are available for this selection.', 'empty')); return; }
-  const width = 800, height = 290, margin = {left: 52, right: 18, top: 18, bottom: 32};
+  const width = Math.max(360, $('chart').clientWidth || 800);
+  const height = Math.max(290, Math.min(420, width * .32));
+  const margin = {left: 60, right: 22, top: 18, bottom: 32};
   const years = result.selection;
   const min = Math.min(...valid.map(r => r.value)), max = Math.max(...valid.map(r => r.value));
   const pad = (max - min || Math.max(Math.abs(max), 1)) * .12;
@@ -102,6 +104,13 @@ function drawChart(result) {
   });
   $('chart').append(svg);
 }
+
+let lastChartWidth = 0;
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (displayed && width > 0 && width !== lastChartWidth) drawChart(displayed);
+  lastChartWidth = width;
+}).observe($('chart'));
 
 function renderTable() {
   if (!displayed) return;

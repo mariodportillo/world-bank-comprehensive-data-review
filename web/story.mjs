@@ -57,7 +57,9 @@ export function createStory({getData,notebook,onInspect,world}) {
     return `<table><caption class="sr-only">${options.basis==='notebook'?'Original notebook':'API comparison'} ${label[q]} result</caption><thead><tr><th scope="col">Country</th><th scope="col">Spending<br><small>% GDP</small></th><th scope="col">${label[q]}<br><small>%</small></th>${q==='noSchool'?'<th scope="col">Adult literacy<br><small>% ages 15+</small></th>':''}</tr></thead><tbody>${(q==='noSchool'?result.rows:options.basis==='notebook'?result.rows:result.featured).map(r=>`<tr><td>${esc(r.name)}<small>${r.id}</small></td><td>${f(r.x)}</td><td>${f(r.y)}</td>${q==='noSchool'?`<td>${f(r.adult)}</td>`:''}</tr>`).join('')}</tbody></table>`;
   }
   function renderScatter(result){
-    const target=$('story-youth-chart'),W=Math.max(360,Math.min(930,target.clientWidth||600)),H=340,L=53,R=24,T=30,B=49,pw=W-L-R,ph=H-T-B;
+    const target=$('story-youth-chart');
+    const W=Math.max(360,target.clientWidth||600), H=Math.max(340,Math.min(470,W*.35));
+    const L=53,R=24,T=30,B=49,pw=W-L-R,ph=H-T-B;
     const full=$('youth-full-scale').checked,rows=result.rows,notebookMode=options.basis==='notebook';
     const min=full?0:notebookMode?99.8:Math.floor(Math.min(...rows.map(r=>r.y))/10)*10;
     const xmax=Math.max(8,Math.ceil(Math.max(...rows.map(r=>r.x))/2)*2),x=v=>L+v/xmax*pw,y=v=>T+ph-(v-min)/(100-min)*ph;
@@ -72,13 +74,14 @@ export function createStory({getData,notebook,onInspect,world}) {
     $('youth-axis-note').textContent=`Literacy axis: ${f(min,min>99?1:0)}–100%. ${notebookMode?'Five ranked results are plotted; the original correlation covered 192 country-code groups.':'All eligible country averages are plotted.'}`;
   }
   function renderBars(result){
-    const target=$('story-adult-chart'),W=Math.max(360,Math.min(930,target.clientWidth||600)),L=W<450?116:148,R=88,T=33,H=374,pw=W-L-R;
+    const target=$('story-adult-chart'),W=Math.max(360,target.clientWidth||600);
+    const L=W<450?116:W<800?148:208,R=88,T=33,H=374,pw=W-L-R;
     const sort=$('adult-sort').value;
     const rows=[...result.featured].sort((a,b)=>sort==='spending'?b.x-a.x:sort==='name'?a.name.localeCompare(b.name):a.y-b.y||a.name.localeCompare(b.name));
     let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Ten lowest adult-literacy averages. Bars encode literacy from 0 to 100 percent. Education spending appears as a separate numeric column. Select a country with Enter or Space.">`;
     for(const v of [0,25,50,75,100])svg+=`<line x1="${L+v/100*pw}" y1="${T-5}" x2="${L+v/100*pw}" y2="${T+300}" stroke="#d6e1e7"/>`+text(L+v/100*pw,H-13,`${v}%`,'text-anchor="middle"');
     svg+=text(L,13,'Adult literacy (%)')+text(W-3,13,'Spend % GDP','text-anchor="end"');
-    rows.forEach((r,i)=>{const y=T+i*30,active=r.id===selected.adult,maxName=W<450?17:23,name=r.name.length>maxName?r.name.slice(0,maxName-1)+'…':r.name;svg+=`<g class="story-bar" data-story-country="${r.id}" data-story-question="adult" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'adult'))}"><title>${esc(pointLabel(r,'adult'))}</title><rect x="0" y="${y-4}" width="${W}" height="29" fill="${active?'#e6f6fc':'transparent'}"/><rect x="${L}" y="${y+2}" width="${r.y/100*pw}" height="13" fill="${active?'#002244':'#0076a3'}"/>${text(L-8,y+13,name,'text-anchor="end" pointer-events="none"')}${text(L+r.y/100*pw+5,y+13,f(r.y,1),'pointer-events="none"')}${text(W-7,y+13,f(r.x),'text-anchor="end" pointer-events="none"')}</g>`;});
+    rows.forEach((r,i)=>{const y=T+i*30,active=r.id===selected.adult,maxName=W<450?17:W<800?23:32,name=r.name.length>maxName?r.name.slice(0,maxName-1)+'…':r.name;svg+=`<g class="story-bar" data-story-country="${r.id}" data-story-question="adult" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'adult'))}"><title>${esc(pointLabel(r,'adult'))}</title><rect x="0" y="${y-4}" width="${W}" height="29" fill="${active?'#e6f6fc':'transparent'}"/><rect x="${L}" y="${y+2}" width="${r.y/100*pw}" height="13" fill="${active?'#002244':'#0076a3'}"/>${text(L-8,y+13,name,'text-anchor="end" pointer-events="none"')}${text(L+r.y/100*pw+5,y+13,f(r.y,1),'pointer-events="none"')}${text(W-7,y+13,f(r.x),'text-anchor="end" pointer-events="none"')}</g>`;});
     target.innerHTML=svg+'</svg>';
   }
   function renderMatrix(result){
