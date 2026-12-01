@@ -32,7 +32,18 @@ export function createStory({getData,notebook,world}) {
       results[q]=result;
       if(!(q==='adult'?result.featured:result.rows).some(r=>r.id===selected[q]))selected[q]=result.featured[0]?.id??result.rows[0]?.id;
       const r=result.rows.find(r=>r.id===selected[q]);
-      if(q!=='noSchool') $(`story-${q}-readout`).textContent=r?pointLabel(r,q):'No observations in this view.';
+      if(q==='youth' && !youthGroupSelected){
+        const region=r && data.countries.find(country=>country.id===r.id)?.region;
+        $('story-youth-readout').innerHTML=r?`
+          <p class="eyebrow">Selected country / ${esc(r.id)}</p>
+          <h3>${esc(r.name)}</h3><p class="map-selection-region">${esc(region??'Region unavailable')}</p>
+          <p class="map-value-number">${f(r.y)}%</p><p class="map-value-label">of people ages 15–24 could read and write</p>
+          <div class="country-values">
+            <div><span>${f(r.x)}%</span><small>of GDP went to government spending on education</small></div>
+            <div><span>${f(r.y)}%</span><small>youth literacy, ages 15–24</small></div>
+          </div><p class="chart-note">${archived?'Saved notebook averages. Reporting years are unavailable.':'Matched reporting years · '+r.years.join(', ')}</p>`:'No observations in this view.';
+      }
+      if(q==='adult') $(`story-${q}-readout`).textContent=r?pointLabel(r,q):'No observations in this view.';
       const evidencePanel=$(`story-${q}-evidence`);
       if(evidencePanel)evidencePanel.innerHTML=evidence(q,result);
       $(`story-${q}-scope`).textContent=archived?`Original notebook · ${result.rows.length} saved country rows${q==='noSchool'?' · Threshold experiments use the saved rounded averages':''}`:`API extract · ${result.rows.length} countries with matched observations · ${q==='noSchool'?`Historical schooling data through ${data.metrics.noSchool.lastYear}`:'2000–2025'}`;
@@ -91,7 +102,7 @@ export function createStory({getData,notebook,world}) {
       const groupLabel=`95–100% literacy · ${grouped.length} countries`;
       svg+=`<g class="chart-point" role="button" tabindex="0" data-youth-group aria-pressed="${youthGroupSelected}" aria-label="${groupLabel}. Show countries ranked by literacy."><title>${groupLabel}. Select for the country table.</title><circle cx="${cx}" cy="${cy}" r="9" fill="#0076a3" stroke="#002244" stroke-width="${youthGroupSelected?3:1.5}"/>${text(Math.max(L+58,Math.min(W-R-58,cx)),cy-13,groupLabel,'text-anchor="middle" font-weight="bold"')}</g>`;
       if(youthGroupSelected){
-        $('story-youth-readout').innerHTML=`<div class="table-scroll" tabindex="0" role="region" aria-label="Countries with 95–100% youth literacy"><table><caption>${groupLabel}, highest literacy first</caption><thead><tr><th scope="col">Country</th><th scope="col">Youth literacy</th><th scope="col">Education spending (% of GDP)</th><th scope="col">Matched years</th></tr></thead><tbody>${grouped.map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${f(r.y)}%</td><td>${f(r.x)}%</td><td>${r.years?.join(', ')??'Unavailable in notebook'}</td></tr>`).join('')}</tbody></table></div>`;
+        $('story-youth-readout').innerHTML=`<p class="eyebrow">Selected group</p><h3>95–100% youth literacy</h3><div class="table-scroll" tabindex="0" role="region" aria-label="Countries with 95–100% youth literacy"><table><caption>${groupLabel}, highest literacy first</caption><thead><tr><th scope="col">Country</th><th scope="col">Youth literacy</th><th scope="col">Education spending (% of GDP)</th><th scope="col">Matched years</th></tr></thead><tbody>${grouped.map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${f(r.y)}%</td><td>${f(r.x)}%</td><td>${r.years?.join(', ')??'Unavailable in notebook'}</td></tr>`).join('')}</tbody></table></div>`;
       }
     }
     target.innerHTML=svg+'</svg>';
