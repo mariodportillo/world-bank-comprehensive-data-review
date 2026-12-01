@@ -53,6 +53,9 @@ async function init(){
   metadataDate=data.metadataRetrievedAt??data.retrievedAt;
   story=createStory({getData:()=>data,notebook:notebookPayload,world});
   story.render();
+  if(location.hash==='#chapter-noSchool'){
+    $('chapter-noSchool').scrollIntoView({behavior:'instant',block:'start'});
+  }
   $('map-refresh').addEventListener('click',()=>{
     document.querySelector('.map-basis [data-basis="api"]').click();
     refresh();
