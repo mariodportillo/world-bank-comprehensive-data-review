@@ -12,6 +12,7 @@ function download(name,content){const url=URL.createObjectURL(new Blob([content]
 
 export function createStory({getData,notebook,world}) {
   let countryMap;
+  let youthGroupSelected=false;
   let options=readStoryOptions(location.search);
   const selected={youth:'UZB',adult:'SOM',noSchool:'YEM'};
   const results={};
@@ -51,7 +52,7 @@ export function createStory({getData,notebook,world}) {
     $('story-youth-shortcuts').textContent=archived
       ? 'Select one of the five countries in the original notebook’s youth-literacy ranking.'
       : 'These shortcuts show the five highest youth-literacy averages. Exact ties are listed alphabetically. Select any dot to inspect another country.';
-    $('story-youth-countries').innerHTML=youth.featured.map(r=>`<button type="button" data-story-country="${r.id}" data-story-question="youth" aria-pressed="${r.id===selected.youth}">${esc(r.name)}</button>`).join('');
+    $('story-youth-countries').innerHTML=youth.featured.map(r=>`<button type="button" data-story-country="${r.id}" data-story-question="youth" aria-pressed="${!youthGroupSelected && r.id===selected.youth}">${esc(r.name)}</button>`).join('');
     renderScatter(youth);renderBars(adult);renderSchooling(schooling);countryMap?.render();
   }
   function evidence(q,result){
@@ -81,10 +82,21 @@ export function createStory({getData,notebook,world}) {
       svg+=`<defs><clipPath id="youth-fit-bounds"><rect x="${L}" y="${T}" width="${pw}" height="${ph}"/></clipPath></defs>
         <line x1="${x(left)}" x2="${x(right)}" y1="${y(fit.intercept+fit.slope*left)}" y2="${y(fit.intercept+fit.slope*right)}" stroke="#002244" stroke-width="2.5" stroke-dasharray="8 4" clip-path="url(#youth-fit-bounds)" pointer-events="none"/> `;
     }
-    for(const r of [...rows].sort((a,b)=>Number(a.id===selected.youth)-Number(b.id===selected.youth))){const active=r.id===selected.youth;svg+=`<circle class="chart-point" cx="${x(r.x)}" cy="${y(r.y)}" r="${active?7:notebookMode?6:4}" fill="${featured.has(r.id)?'#0076a3':'#00638b'}" fill-opacity="${featured.has(r.id)?1:.5}" stroke="${active?'#002244':'#ffffff'}" stroke-width="${active?2:.7}" data-story-country="${r.id}" data-story-question="youth" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'youth'))}"><title>${esc(pointLabel(r,'youth'))}</title></circle>`;
+    const grouped=rows.filter(r=>r.y>=95 && r.y<=100).sort((a,b)=>b.y-a.y||a.name.localeCompare(b.name));
+    const individual=rows.filter(r=>r.y<95 || r.y>100);
+    for(const r of individual.sort((a,b)=>Number(a.id===selected.youth)-Number(b.id===selected.youth))){const active=!youthGroupSelected && r.id===selected.youth;svg+=`<circle class="chart-point" cx="${x(r.x)}" cy="${y(r.y)}" r="${active?7:notebookMode?6:4}" fill="${featured.has(r.id)?'#0076a3':'#00638b'}" fill-opacity="${featured.has(r.id)?1:.5}" stroke="${active?'#002244':'#ffffff'}" stroke-width="${active?2:.7}" data-story-country="${r.id}" data-story-question="youth" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'youth'))}"><title>${esc(pointLabel(r,'youth'))}</title></circle>`;
       if(notebookMode||active)svg+=text(Math.max(L+16,Math.min(W-R-16,x(r.x))),Math.max(T+13,y(r.y)-13),r.id,'text-anchor="middle" pointer-events="none"');}
+    if(grouped.length){
+      const cx=x(avg(grouped)),cy=y(grouped.reduce((sum,r)=>sum+r.y,0)/grouped.length);
+      const groupLabel=`95–100% literacy · ${grouped.length} countries`;
+      svg+=`<g class="chart-point" role="button" tabindex="0" data-youth-group aria-pressed="${youthGroupSelected}" aria-label="${groupLabel}. Show countries ranked by literacy."><title>${groupLabel}. Select for the country table.</title><circle cx="${cx}" cy="${cy}" r="9" fill="#0076a3" stroke="#002244" stroke-width="${youthGroupSelected?3:1.5}"/>${text(Math.max(L+58,Math.min(W-R-58,cx)),cy-13,groupLabel,'text-anchor="middle" font-weight="bold"')}</g>`;
+      if(youthGroupSelected){
+        $('story-youth-readout').innerHTML=`<div class="table-scroll" tabindex="0" role="region" aria-label="Countries with 95–100% youth literacy"><table><caption>${groupLabel}, highest literacy first</caption><thead><tr><th scope="col">Country</th><th scope="col">Youth literacy</th><th scope="col">Education spending (% of GDP)</th><th scope="col">Matched years</th></tr></thead><tbody>${grouped.map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${f(r.y)}%</td><td>${f(r.x)}%</td><td>${r.years?.join(', ')??'Unavailable in notebook'}</td></tr>`).join('')}</tbody></table></div>`;
+      }
+    }
     target.innerHTML=svg+'</svg>';
-    $('youth-axis-note').textContent=`Literacy axis: ${f(min,min>99?1:0)}–100%. ${notebookMode?'Five ranked results are plotted; the original correlation covered 192 country-code groups.':'All eligible country averages are plotted.'}`;
+    $('youth-axis-note').textContent=`Select the 95–100% dot to see its countries. Its position shows their mean spending and literacy, with equal weight per country. The line and Pearson’s r use all ${rows.length} individual country averages.`;
+
   }
   function renderBars(result){
     const target=$('story-adult-chart'),W=Math.max(360,target.clientWidth||600);
@@ -111,11 +123,22 @@ export function createStory({getData,notebook,world}) {
     }).join('');
   }
   function select(q,id,keyboard=false){
+    if(q==='youth')youthGroupSelected=false;
     selected[q]=id;
     countryMap?.selectChapter(q,id);render();
     if(keyboard)document.querySelector(`[data-story-question="${q}"][data-story-country="${id}"]`)?.focus({preventScroll:true});
   }
   document.querySelectorAll('[data-basis]').forEach(button=>button.addEventListener('click',()=>{if(options.basis===button.dataset.basis)return;options.basis=button.dataset.basis;$('youth-full-scale').checked=options.basis==='api';persist();render();}));
+  function openYouthGroup(event){
+    if(!event.target.closest('[data-youth-group]'))return;
+    if(event.type==='keydown' && !['Enter',' '].includes(event.key))return;
+    event.preventDefault();
+    youthGroupSelected=true;
+    render();
+    if(event.type==='keydown')$('story-youth-chart').querySelector('[data-youth-group]')?.focus({preventScroll:true});
+  }
+  $('story-youth-chart').addEventListener('click',openYouthGroup);
+  $('story-youth-chart').addEventListener('keydown',openYouthGroup);
   document.querySelectorAll('.story-chapter').forEach(chapter=>{
     const choose=e=>{const point=e.target.closest('[data-story-country]');if(!point)return;if(e.type==='keydown'&&(!['Enter',' '].includes(e.key)||point.tagName==='BUTTON'))return;e.preventDefault();select(point.dataset.storyQuestion,point.dataset.storyCountry,e.type==='keydown'||point.tagName==='BUTTON');};
     chapter.addEventListener('click',choose);chapter.addEventListener('keydown',choose);
