@@ -48,6 +48,9 @@ export function createStory({getData,notebook,world}) {
     $('story-spending-value').textContent=f(options.spending,options.spending%1?1:0);$('story-schooling-value').textContent=f(options.noSchool,0);
     $('story-noSchool-finding').textContent=archived?`The original query returned 35 countries with spending above 4% of GDP and no schooling above 10%. At your cutoffs, ${schooling.featured.length} of those 35 saved countries qualify. Yemen’s original averages are 8.01% spending, 82.22% no schooling and 45.59% adult literacy.`:`${schooling.featured.length} of ${schooling.rows.length} eligible API countries exceed both cutoffs. Their comparisons use same-year observations within 2000–${Math.min(2025,data.metrics.noSchool.lastYear)}.`;
     $('story-noSchool-caution').textContent=archived?'The 35 rows are the original filtered result, not all countries. Lowering cutoffs cannot reveal countries excluded by the original SQL. Experiments use rounded saved values; the full original result remains available below.':'The API’s Barro-Lee no-schooling series ends in 2010. This is a historical attainment comparison, not a description of today’s schooling.';
+    $('story-youth-shortcuts').textContent=archived
+      ? 'Select one of the five countries in the original notebook’s youth-literacy ranking.'
+      : 'These shortcuts show the five highest youth-literacy averages. Exact ties are listed alphabetically. Select any dot to inspect another country.';
     $('story-youth-countries').innerHTML=youth.featured.map(r=>`<button type="button" data-story-country="${r.id}" data-story-question="youth" aria-pressed="${r.id===selected.youth}">${esc(r.name)}</button>`).join('');
     renderScatter(youth);renderBars(adult);renderMatrix(schooling);countryMap?.render();
   }
