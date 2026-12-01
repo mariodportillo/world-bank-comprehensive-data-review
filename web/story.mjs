@@ -32,18 +32,18 @@ export function createStory({getData,notebook,world}) {
       results[q]=result;
       if(!(q==='adult'?result.featured:result.rows).some(r=>r.id===selected[q]))selected[q]=result.featured[0]?.id??result.rows[0]?.id;
       const r=result.rows.find(r=>r.id===selected[q]);
-      if(q==='youth' && !youthGroupSelected){
+      if(q==='adult' || (q==='youth' && !youthGroupSelected)){
+        const ages=q==='adult'?'15+':'15–24';
         const region=r && data.countries.find(country=>country.id===r.id)?.region;
-        $('story-youth-readout').innerHTML=r?`
+        $(`story-${q}-readout`).innerHTML=r?`
           <p class="eyebrow">Selected country / ${esc(r.id)}</p>
           <h3>${esc(r.name)}</h3><p class="map-selection-region">${esc(region??'Region unavailable')}</p>
-          <p class="map-value-number">${f(r.y)}%</p><p class="map-value-label">of people ages 15–24 could read and write</p>
+          <p class="map-value-number">${f(r.y)}%</p><p class="map-value-label">of people ages ${ages} could read and write</p>
           <div class="country-values">
             <div><span>${f(r.x)}%</span><small>of GDP went to government spending on education</small></div>
-            <div><span>${f(r.y)}%</span><small>youth literacy, ages 15–24</small></div>
+            <div><span>${f(r.y)}%</span><small>${label[q]}, ages ${ages}</small></div>
           </div><p class="chart-note">${archived?'Saved notebook averages. Reporting years are unavailable.':'Matched reporting years · '+r.years.join(', ')}</p>`:'No observations in this view.';
       }
-      if(q==='adult') $(`story-${q}-readout`).textContent=r?pointLabel(r,q):'No observations in this view.';
       const evidencePanel=$(`story-${q}-evidence`);
       if(evidencePanel)evidencePanel.innerHTML=evidence(q,result);
       $(`story-${q}-scope`).textContent=archived?`Original notebook · ${result.rows.length} saved country rows${q==='noSchool'?' · Threshold experiments use the saved rounded averages':''}`:`API extract · ${result.rows.length} countries with matched observations · ${q==='noSchool'?`Historical schooling data through ${data.metrics.noSchool.lastYear}`:'2000–2025'}`;

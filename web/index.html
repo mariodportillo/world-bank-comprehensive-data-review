@@ -5,7 +5,7 @@
 <meta name="description" content="Investigate education spending, literacy, and schooling through linked country comparisons and transparent World Bank data.">
 <meta name="theme-color" content="#002244">
 <title>Education spending and the literacy divide · World Bank Comprehensive Data Review</title>
-<link rel="stylesheet" href="./research.css?v=youth-fit"><script type="module" src="./research-app.mjs?v=youth-spending-units"></script>
+<link rel="stylesheet" href="./research.css?v=youth-fit"><script type="module" src="./research-app.mjs?v=adult-country-card"></script>
 </head>
 <body>
 <a class="skip" href="#research">Skip to article</a>
@@ -82,7 +82,7 @@
   </div>
   <figure class="story-visual">
     <figcaption><h3>Ten countries, two measures</h3><p class="chart-note" id="story-adult-scope"></p></figcaption>
-    <label class="story-sort" for="adult-sort">Reorder these ten countries <select id="adult-sort"><option value="literacy">Adult literacy: lowest first</option><option value="spending">Education spending: highest first</option><option value="name">Country name</option></select></label><div id="story-adult-chart" class="story-chart"></div><p class="chart-note">Bar length shows adult literacy. The right column gives education spending as a share of GDP.</p><p class="story-readout" id="story-adult-readout" aria-live="polite"></p><details class="story-evidence"><summary>Inspect the country values</summary><div id="story-adult-evidence" class="table-scroll"></div><button type="button" class="text-button" data-story-csv="adult">Download these source results ↓</button></details>
+    <label class="story-sort" for="adult-sort">Reorder these ten countries <select id="adult-sort"><option value="literacy">Adult literacy: lowest first</option><option value="spending">Education spending: highest first</option><option value="name">Country name</option></select></label><div id="story-adult-chart" class="story-chart"></div><p class="chart-note">Bar length shows adult literacy. The right column gives education spending as a share of GDP.</p><div class="map-country-card" id="story-adult-readout" aria-live="polite"></div><details class="story-evidence"><summary>Inspect the country values</summary><div id="story-adult-evidence" class="table-scroll"></div><button type="button" class="text-button" data-story-csv="adult">Download these source results ↓</button></details>
   </figure>
   <div class="article-prose commentary" data-commentary="adult">
     <!-- Add or edit the adult commentary here. The paragraphs with IDs follow the selected source. -->
