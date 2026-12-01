@@ -1,4 +1,4 @@
-import {readStoryOptions,storyResult,matrixRows,schoolingGroup,savedRowsCSV} from './notebook-model.mjs?v=schooling-groups';
+import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs?v=schooling-groups';
 import {createCountryMap} from './country-map.mjs?v=article-only';
 
 const $=id=>document.getElementById(id);
@@ -14,9 +14,8 @@ export function createStory({getData,notebook,world}) {
   let options=readStoryOptions(location.search);
   const selected={youth:'UZB',adult:'SOM',noSchool:'YEM'};
   const results={};
-  const groupButtons=[...document.querySelectorAll('[data-schooling-group]')];
-  let activeGroup='both';
-  const groupTitles={both:'Above both cutoffs',schooling:'Above schooling cutoff only',spending:'Above spending cutoff only',neither:'At or below both cutoffs'};
+  const pins=[null,null];
+  let pinsInitialized=false;
   function persist(){
     const url=new URL(location.href);
     for(const [key,value] of Object.entries({basis:options.basis,storySpending:options.spending,storySchooling:options.noSchool,storySort:options.sort}))url.searchParams.set(key,value);
@@ -33,7 +32,7 @@ export function createStory({getData,notebook,world}) {
       results[q]=result;
       if(!(q==='adult'?result.featured:result.rows).some(r=>r.id===selected[q]))selected[q]=result.featured[0]?.id??result.rows[0]?.id;
       const r=result.rows.find(r=>r.id===selected[q]);
-      $(`story-${q}-readout`).textContent=r?pointLabel(r,q):'No observations in this view.';
+      if(q!=='noSchool') $(`story-${q}-readout`).textContent=r?pointLabel(r,q):'No observations in this view.';
       const evidencePanel=$(`story-${q}-evidence`);
       if(evidencePanel)evidencePanel.innerHTML=evidence(q,result);
       $(`story-${q}-scope`).textContent=archived?`Original notebook · ${result.rows.length} saved country rows${q==='noSchool'?' · Threshold experiments use the saved rounded averages':''}`:`API extract · ${result.rows.length} countries with matched observations · ${q==='noSchool'?`Historical schooling data through ${data.metrics.noSchool.lastYear}`:'2000–2025'}`;
@@ -88,39 +87,33 @@ export function createStory({getData,notebook,world}) {
     target.innerHTML=svg+'</svg>';
   }
   function renderSchooling(result){
-    const groups={both:[],schooling:[],spending:[],neither:[]};
-    for(const row of matrixRows(result,{sort:options.sort,onlyMatches:false})){
-      groups[schoolingGroup(row,options)].push(row);
+    const region=$('schooling-region');
+    const countries=new Map(getData().countries.map(c=>[c.id,c]));
+    if(region.options.length===1){
+      const regions=new Map(getData().countries.map(c=>[c.regionId,c.region]));
+      for(const [id,name] of [...regions].sort((a,b)=>a[1].localeCompare(b[1])))region.add(new Option(name,id));
     }
-    for(const button of groupButtons){
-      const group=button.dataset.schoolingGroup;
-      const count=groups[group].length;
-      const share=result.rows.length?count/result.rows.length*100:0;
-      const aboveSpending=group==='both'||group==='spending';
-      const aboveSchooling=group==='both'||group==='schooling';
-      button.setAttribute('aria-pressed',String(activeGroup===group));
-      button.innerHTML=`<span class="schooling-group-title">${groupTitles[group]}</span>
-        <span class="schooling-group-count"><strong>${count}</strong> <span>${count===1?'country':'countries'}</span></span>
-        <span class="schooling-group-track" aria-hidden="true"><span style="width:${share}%"></span></span>
-        <span class="schooling-group-rule">Spending ${aboveSpending?'&gt;':'≤'} ${options.spending}% of GDP<br>No schooling ${aboveSchooling?'&gt;':'≤'} ${options.noSchool}%</span>`;
+    const rows=matrixRows(result).filter(r=>region.value==='all'||countries.get(r.id)?.regionId===region.value);
+    if(!pinsInitialized && rows.length){
+      pins[0]=rows[0].id;
+      pins[1]=rows[1]?.id??null;
+      pinsInitialized=true;
     }
-    const rows=groups[activeGroup];
-    const matched=rows.find(row=>row.id===selected.noSchool);
-    const picker=$('schooling-country');
-    picker.disabled=!rows.length;
-    picker.innerHTML=`<option value="">${rows.length?'Choose a country…':'No countries in this group'}</option>`+
-      rows.map(row=>`<option value="${row.id}">${esc(row.name)}</option>`).join('');
-    picker.value=matched?.id??'';
-    $('schooling-group-status').textContent=`${groups.both.length} of ${result.rows.length} ${options.basis==='notebook'?'saved notebook countries':'eligible API countries'} exceed both cutoffs. Select a group to see its countries.`;
-    $('story-noSchool-readout').textContent=matched?pointLabel(matched,'noSchool'):
-      rows.length?'Choose a country in this group to see its figures and reporting years.':'Move either cutoff or select another group.';
+    const visible=new Set(rows.map(r=>r.id));
+    $('rank-status').textContent=rows.length?`${rows.length} ${rows.length===1?'country meets':'countries meet'} these filters. Highest share first.`:'No countries meet these filters. Lower a cutoff or choose another region.';
+    $('schooling-ranks').innerHTML=rows.map((r,i)=>{
+      const slot=pins.indexOf(r.id);
+      return `<button type="button" class="rank-row" data-pin="${esc(r.id)}" data-slot="${slot}" aria-label="Pin ${esc(r.name)}, no formal schooling ${f(r.y)}%, spending ${f(r.x)}% of GDP"><span class="rank-name"><small>${i+1}</small>${esc(r.name)}</span><span class="rank-track"><span class="rank-stem" style="width:${r.y}%"><i></i></span><b style="left:${r.y}%" class="${r.y>82?'near-end':''}">${f(r.y,1)}%</b></span><span class="rank-spend">${f(r.x)}%</span></button>`;
+    }).join('');
+    $('schooling-pins').innerHTML=pins.map((id,i)=>{
+      const r=result.rows.find(row=>row.id===id);
+      const name=r?.name??countries.get(id)?.name;
+      const slot=i?'B':'A';
+      return `<section class="rank-pin"><small>Country ${slot}</small><h5>${esc(name??'Choose a country')}</h5>${r?`<p><strong>${f(r.y)}%</strong> of people age 15+ had no formal schooling</p><p><strong>${f(r.x)}%</strong> of GDP went to government spending on education</p><p class="chart-note">${r.years?'Matched reporting years · '+r.years.join(', '):'Reporting years unavailable in the saved notebook'}${visible.has(id)?'':' · Outside current filters'}</p>`:`<p>${id?'No result for this country in this source.':'Select a row to pin a country here.'}</p>`}</section>`;
+    }).join('');
   }
   function select(q,id,keyboard=false){
     selected[q]=id;
-    if(q==='noSchool'){
-      const row=results.noSchool.rows.find(row=>row.id===id);
-      if(row)activeGroup=schoolingGroup(row,options);
-    }
     countryMap?.selectChapter(q,id);render();
     if(keyboard)document.querySelector(`[data-story-question="${q}"][data-story-country="${id}"]`)?.focus({preventScroll:true});
   }
@@ -130,28 +123,24 @@ export function createStory({getData,notebook,world}) {
     chapter.addEventListener('click',choose);chapter.addEventListener('keydown',choose);
   });
   for(const id of ['story-spending','story-schooling'])$(id).addEventListener('input',()=>{options.spending=Number($('story-spending').value);options.noSchool=Number($('story-schooling').value);persist();render();});
-  for(const button of groupButtons){
-    button.addEventListener('click',()=>{
-      activeGroup=button.dataset.schoolingGroup;
-      renderSchooling(results.noSchool);
-    });
-  }
-  $('schooling-country').addEventListener('change',event=>{
-    if(event.target.value)select('noSchool',event.target.value);
-    else{
-      selected.noSchool=null;
-      renderSchooling(results.noSchool);
-    }
+  $('schooling-region').addEventListener('change',()=>renderSchooling(results.noSchool));
+  $('schooling-ranks').addEventListener('click',event=>{
+    const button=event.target.closest('[data-pin]');
+    if(!button)return;
+    const slot=Number(document.querySelector('[name="pin-slot"]:checked').value);
+    const other=1-slot;
+    if(pins[other]===button.dataset.pin)pins[other]=pins[slot];
+    pins[slot]=button.dataset.pin;
+    document.querySelectorAll('[name="pin-slot"]')[other].checked=true;
+    select('noSchool',button.dataset.pin);
+    $('schooling-ranks').querySelector(`[data-pin="${button.dataset.pin}"]`)?.focus({preventScroll:true});
   });
   $('adult-sort').addEventListener('change',()=>renderBars(results.adult));$('youth-full-scale').addEventListener('change',()=>renderScatter(results.youth));
   document.querySelectorAll('[data-story-csv]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.storyCsv,result=results[q];if(options.basis==='notebook'){const rows=notebook.tables[q],columns=Object.keys(rows[0]);download(`notebook-${q}-original.csv`,savedRowsCSV(columns,rows.map(r=>columns.map(c=>r[c]))));}else{const rows=q==='noSchool'?result.rows:result.featured;download(`api-${q}-story.csv`,savedRowsCSV(['country','iso3','spending_pct_GDP','outcome_pct','matched_years','adult_literacy_context','adult_context_years','retrieved_at'],rows.map(r=>[r.name,r.id,r.x,r.y,r.years.join(';'),r.adult,r.adultYears.join(';'),getData().retrievedAt])));}}));
   countryMap=createCountryMap({world,getData,getOptions:()=>options,notebook,onSelect:(q,id)=>select(q,id),onThresholds:(spending,noSchool)=>{options.spending=spending;options.noSchool=noSchool;persist();render();}});
   if(countryMap.initial.country){
     selected[countryMap.initial.question]=countryMap.initial.country;
-    if(countryMap.initial.question==='noSchool'){
-      const row=storyResult(getData(),notebook,'noSchool',options).rows.find(row=>row.id===countryMap.initial.country);
-      if(row)activeGroup=schoolingGroup(row,options);
-    }
+
   }
   $('youth-full-scale').checked=options.basis==='api';
   return {render,restore(){options=readStoryOptions(location.search);const mapState=countryMap.restore();if(mapState.country)selected[mapState.question]=mapState.country;$('youth-full-scale').checked=options.basis==='api';render();}};

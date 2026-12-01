@@ -1,6 +1,6 @@
 import {indexMetric} from './analysis.mjs';
 import {createWorldBankClient} from './world-bank.mjs';
-import {createStory} from './story.mjs?v=schooling-groups';
+import {createStory} from './story.mjs?v=schooling-ranks';
 
 const $=id=>document.getElementById(id);
 const client=createWorldBankClient({perPage:10000});

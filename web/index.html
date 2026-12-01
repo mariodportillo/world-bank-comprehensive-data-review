@@ -5,7 +5,7 @@
 <meta name="description" content="Investigate education spending, literacy, and schooling through linked country comparisons and transparent World Bank data.">
 <meta name="theme-color" content="#002244">
 <title>Education spending and the literacy divide · World Bank Comprehensive Data Review</title>
-<link rel="stylesheet" href="./research.css?v=schooling-groups"><script type="module" src="./research-app.mjs?v=schooling-groups-anchor"></script>
+<link rel="stylesheet" href="./research.css?v=schooling-ranks"><script type="module" src="./research-app.mjs?v=schooling-ranks"></script>
 </head>
 <body>
 <a class="skip" href="#research">Skip to article</a>
@@ -95,7 +95,7 @@
 <section class="story-chapter" id="chapter-noSchool" aria-labelledby="story-noSchool-title">
   <div class="article-prose">
     <h2 id="story-noSchool-title">Who never went to school?</h2>
-    <p>Where did substantial education spending coexist with a large share of people age 15+ who had no formal schooling? Move either cutoff to see how countries shift between the four groups.</p>
+    <p>Where did substantial education spending coexist with a large share of people age 15+ who had no formal schooling? Rank countries by the share of people who had no formal schooling, then pin two to compare their education spending and reporting years.</p>
   </div>
   <figure class="story-visual">
     <figcaption>
@@ -106,19 +106,13 @@
       <label for="story-spending">Spending above <output id="story-spending-value">4</output>% of GDP<input id="story-spending" type="range" min="0" max="12" step="0.5" value="4"></label>
       <label for="story-schooling">No formal schooling above <output id="story-schooling-value">10</output>% of people age 15+<input id="story-schooling" type="range" min="0" max="80" step="5" value="10"></label>
     </div>
-    <div class="schooling-grid" role="group" aria-label="Country groups by spending and schooling cutoffs">
-      <button type="button" class="schooling-group" data-schooling-group="schooling" aria-pressed="false"></button>
-      <button type="button" class="schooling-group" data-schooling-group="both" aria-pressed="true"></button>
-      <button type="button" class="schooling-group" data-schooling-group="neither" aria-pressed="false"></button>
-      <button type="button" class="schooling-group" data-schooling-group="spending" aria-pressed="false"></button>
-    </div>
-    <p id="schooling-group-status" class="chart-note" role="status"></p>
-    <div class="schooling-picker">
-      <label for="schooling-country">Country in the selected group
-        <select id="schooling-country"></select>
-      </label>
-    </div>
-    <p class="story-readout" id="story-noSchool-readout" aria-live="polite"></p>
+    <div class="rank-tools"><label>Region <select id="schooling-region"><option value="all">All regions</option></select></label>
+      <fieldset><legend>Click a row to pin a country</legend><label><input type="radio" name="pin-slot" value="0" checked> Country A</label> <label><input type="radio" name="pin-slot" value="1"> Country B</label></fieldset></div>
+    <p id="rank-status" class="chart-note" role="status"></p>
+    <div class="rank-head"><span>Country</span><div>People age 15+ with no formal schooling<div class="rank-axis"><span>0%</span><span>50%</span><span>100%</span></div></div><span>Spending<br>(% of GDP)</span></div>
+    <div id="schooling-ranks" class="rank-scroll" role="group" aria-label="Countries ranked by share with no formal schooling"></div>
+    <h4 class="pin-heading">Compare pinned countries</h4>
+    <div id="schooling-pins" class="rank-pins" aria-live="polite"></div>
     <details class="story-evidence"><summary>Inspect the complete source result</summary><div id="story-noSchool-evidence" class="table-scroll"></div><button type="button" class="text-button" data-story-csv="noSchool">Download these source results ↓</button></details>
   </figure>
   <div class="article-prose commentary" data-commentary="noSchool">
