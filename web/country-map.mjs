@@ -11,7 +11,7 @@ const mapIndicators = {
 };
 
 export function createCountryMap({world,getData,getOptions,notebook,onSelect,onInspect,onThresholds}) {
-  let state=readMapOptions(location.search,getData()),view=[...WORLD_VIEW],context, popupCountry=null, rowsById=new Map(),drag=null,suppressClick=false;
+  let state=readMapOptions(location.search,getData()),view=[...WORLD_VIEW],popupCountry=null, rowsById=new Map(),drag=null,suppressClick=false;
   const host=$('country-map');
   const popup=$('map-popup');
   const locations=new Map([...world.locators,...world.features.filter(feature=>feature.id)].map(place=>[place.id,place]));
@@ -60,7 +60,7 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
   function rowFill(r){return !r?'#d4dce2':r.state==='below'?'#fff0c8':r.state==='missing'?'url(#map-missing-pattern)':mapColor(r.value,metric());}
   function render(){
     const options=getOptions(),data=getData();
-    context=mapData(data,notebook,options,{...state,metric:metric()});
+    const context=mapData(data,notebook,options,{...state,metric:metric()});
     rowsById=new Map(context.rows.map(row=>[row.id,row]));
     if(options.basis==='api'){
       for(const country of data.countries){
@@ -97,10 +97,6 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
     const label=selectedRow&&selectedLocation?`<text x="${selectedLocation.point[0]}" y="${selectedLocation.point[1]-10/(1000/view[2])}" data-map-label fill="#002244" stroke="#ffffff" stroke-width="3" paint-order="stroke" text-anchor="middle" font-size="${13/(1000/view[2])}" font-family="Arial, Helvetica, sans-serif" font-weight="700" pointer-events="none">${selectedId}</text>`:'';
     host.insertAdjacentHTML('afterbegin',`<svg viewBox="${view.join(' ')}" role="group" aria-label="Interactive Equal Earth world map. Colors show ${esc(metricName().toLowerCase())}. Gray means outside the selected result or region. Use country buttons or the country finder; navigation buttons zoom and pan."><defs><pattern id="map-missing-pattern" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" fill="#f8fafc"/><path d="M0 5L5 0" stroke="#8496a4" stroke-width="1"/></pattern></defs><rect class="map-ocean" x="0" y="0" width="1000" height="520"/>${base}${markers}${label}</svg>`);
     updateView();renderLegend();renderCountries();renderDetail();
-    const located=locatedMapRows(world,context.colored);
-    const withoutPairs=[...rowsById.values()].filter(row=>row.noPair).length;
-    $('map-coverage').textContent=`${context.colored.length} colored countries in this region/result: ${located.polygons.length} outlines and ${located.points.length} capital ${located.points.length===1?'locator':'locators'}.${withoutPairs?` ${withoutPairs} have no matched years.`:''}${context.missing.length?` ${context.missing.length} lack this measure.`:''}${context.below.length?` ${context.below.length} are muted below a cutoff.`:''}${located.unlocated.length?` ${located.unlocated.length} have no map location and remain available in the country finder.`:''}`;
-    $('map-scope-note').textContent=options.basis==='notebook'?`This map contains the notebook’s saved ${state.question==='youth'?'five youth-literacy leaders':state.question==='adult'?'ten lowest adult-literacy results':'35 original spending/no-schooling matches'}. Gray countries are outside this result or region, not zero. The full 192/194-group correlation inputs were not saved. ${state.question==='noSchool'?'Lowering cutoffs cannot add countries omitted from the original query; experiments use rounded saved averages.':''}`:`Only countries with a spending–${{youth:'youth literacy',adult:'adult literacy',noSchool:'schooling attainment'}[state.question]} same-year pair in 2000–2025 are included. Color compares their country averages; reporting years can differ between countries. ${state.question==='noSchool'?'No-schooling observations end in 2010; adult literacy is optional context from those matched years.':''} Hatching marks countries with no matched years or no value for the selected measure. Gray areas are outside the region or country catalog.`;
   }
   function renderLegend(){
     const breaks=metric()==='spending'?[0,2,4,6,8]:[0,20,40,60,80];

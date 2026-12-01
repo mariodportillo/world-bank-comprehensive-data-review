@@ -5,7 +5,7 @@
 <meta name="description" content="Investigate education spending, literacy, and schooling through linked country comparisons and transparent World Bank data.">
 <meta name="theme-color" content="#002244">
 <title>Education spending and the literacy divide · World Bank Comprehensive Data Review</title>
-<link rel="stylesheet" href="./research.css?v=indicator-labels"><script type="module" src="./research-app.mjs?v=indicator-labels"></script>
+<link rel="stylesheet" href="./research.css?v=map-controls"><script type="module" src="./research-app.mjs?v=map-controls"></script>
 </head>
 <body>
 <a class="skip" href="#research">Skip to article</a>
@@ -50,11 +50,6 @@
         <aside class="map-detail" aria-label="Selected map country"><label for="map-search">Find a country in this result</label><input id="map-search" type="search" placeholder="Country name or code…"><label for="map-country">Select a country</label><select id="map-country"><option value="">Choose a country…</option></select><div id="map-country-detail" class="map-country-card" aria-live="polite"></div><button type="button" id="map-focus" class="text-button">Zoom to this country ↗</button><button type="button" id="map-history" class="inline-button">Compare with API history →</button><p class="chart-note">The history view uses observations from the World Bank API.</p></aside>
       </div>
     </details>
-    <details class="figure-source"><summary>Map coverage and sources</summary>
-      <p id="map-coverage" class="chart-note" role="status"></p>
-      <p id="map-scope-note" class="map-scope-note"></p><p class="map-credit">Equal Earth projection · Regions follow the saved World Bank catalog · <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/" target="_blank" rel="noreferrer">Natural Earth</a> generalized boundaries. Circle markers use World Bank capital coordinates for small economies omitted at this scale; they are location markers, not value-sized bubbles. Boundaries do not imply endorsement. <a href="./data/map-source-notes.txt" target="_blank">Sources and credits ↗</a></p>
-
-    </details>
   </figure>
   <div class="article-prose commentary" data-commentary="geography">
     <!-- Add or edit the map commentary here. -->
@@ -63,12 +58,6 @@
   </div>
 </section>
 
-<details class="source-settings">
-  <summary>Choose the data behind the figures</summary>
-  <div class="story-basis" role="group" aria-label="Story data source"><span>Read the story using</span><div><button type="button" data-basis="notebook" aria-pressed="false">Original notebook comparison</button><button type="button" data-basis="api" aria-pressed="true">World Bank API</button></div></div><p id="story-basis-description" class="basis-description"></p>
-    <p id="story-data-status" class="story-dateline">Loading the notebook findings…</p>
-
-</details>
 <section class="story-chapter" id="chapter-youth" aria-labelledby="story-youth-title">
   <div class="article-prose">
     <h2 id="story-youth-title">Youth literacy at the top of the ranking</h2>

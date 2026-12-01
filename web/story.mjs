@@ -1,5 +1,5 @@
 import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs';
-import {createCountryMap} from './country-map.mjs?v=indicator-labels';
+import {createCountryMap} from './country-map.mjs?v=map-controls';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,8 +23,6 @@ export function createStory({getData,notebook,onInspect,world}) {
   function render(){
     const data=getData(),archived=options.basis==='notebook';
     document.querySelectorAll('[data-basis]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.basis===options.basis)));
-    $('story-basis-description').textContent=archived?'Notebook results: original saved rankings, correlations and 35-country result. Series were averaged separately over their available years.':'API comparison: 2000–2025, using the same reporting years for both measures within each country. Different data and a different method.';
-    $('story-data-status').textContent=archived?'Historical BigQuery extract · Exact saved outputs · Original extraction date and full year ranges unavailable':`World Bank API ${data.retrievedAt.slice(0,10)} · Window: 2000–2025 · Same-year pairs before averaging`;
     $('story-youth-chart-title').textContent=archived?'How the five leaders compare':'Youth literacy & spending across countries';
     $('story-noSchool-chart-title').textContent=archived?'The 35-country finding, measure by measure':'Schooling, literacy & spending in the API';
     const youth=storyResult(data,notebook,'youth',options),adult=storyResult(data,notebook,'adult',options);
