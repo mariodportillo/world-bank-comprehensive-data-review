@@ -60,8 +60,8 @@ export function createStory({getData,notebook,world}) {
   }
   function renderScatter(result){
     const target=$('story-youth-chart');
-    const W=Math.max(360,target.clientWidth||600), H=Math.max(340,Math.min(470,W*.35));
-    const L=53,R=24,T=30,B=49,pw=W-L-R,ph=H-T-B;
+    const W=Math.max(360,target.clientWidth||600), plotHeight=Math.max(261,Math.min(391,W*.35-79));
+    const L=53,R=24,T=62,B=49,pw=W-L-R,ph=plotHeight,H=T+ph+B;
     const full=$('youth-full-scale').checked,rows=result.rows,notebookMode=options.basis==='notebook';
     const min=full?0:notebookMode?99.8:Math.floor(Math.min(...rows.map(r=>r.y))/10)*10;
     const xmax=Math.max(8,Math.ceil(Math.max(...rows.map(r=>r.x))/2)*2),x=v=>L+v/xmax*pw,y=v=>T+ph-(v-min)/(100-min)*ph;
