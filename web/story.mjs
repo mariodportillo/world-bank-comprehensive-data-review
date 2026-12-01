@@ -14,8 +14,6 @@ export function createStory({getData,notebook,world}) {
   let options=readStoryOptions(location.search);
   const selected={youth:'UZB',adult:'SOM',noSchool:'YEM'};
   const results={};
-  const pins=[null,null];
-  let pinsInitialized=false;
   function persist(){
     const url=new URL(location.href);
     for(const [key,value] of Object.entries({basis:options.basis,storySpending:options.spending,storySchooling:options.noSchool,storySort:options.sort}))url.searchParams.set(key,value);
@@ -94,22 +92,9 @@ export function createStory({getData,notebook,world}) {
       for(const [id,name] of [...regions].sort((a,b)=>a[1].localeCompare(b[1])))region.add(new Option(name,id));
     }
     const rows=matrixRows(result).filter(r=>region.value==='all'||countries.get(r.id)?.regionId===region.value);
-    if(!pinsInitialized && rows.length){
-      pins[0]=rows[0].id;
-      pins[1]=rows[1]?.id??null;
-      pinsInitialized=true;
-    }
-    const visible=new Set(rows.map(r=>r.id));
     $('rank-status').textContent=rows.length?`${rows.length} ${rows.length===1?'country meets':'countries meet'} these filters. Highest share first.`:'No countries meet these filters. Lower a cutoff or choose another region.';
     $('schooling-ranks').innerHTML=rows.map((r,i)=>{
-      const slot=pins.indexOf(r.id);
-      return `<button type="button" class="rank-row" data-pin="${esc(r.id)}" data-slot="${slot}" aria-label="Pin ${esc(r.name)}, no formal schooling ${f(r.y)}%, spending ${f(r.x)}% of GDP"><span class="rank-name"><small>${i+1}</small>${esc(r.name)}</span><span class="rank-track"><span class="rank-stem" style="width:${r.y}%"><i></i></span><b style="left:${r.y}%" class="${r.y>82?'near-end':''}">${f(r.y,1)}%</b></span><span class="rank-spend">${f(r.x)}%</span></button>`;
-    }).join('');
-    $('schooling-pins').innerHTML=pins.map((id,i)=>{
-      const r=result.rows.find(row=>row.id===id);
-      const name=r?.name??countries.get(id)?.name;
-      const slot=i?'B':'A';
-      return `<section class="rank-pin"><small>Country ${slot}</small><h5>${esc(name??'Choose a country')}</h5>${r?`<p><strong>${f(r.y)}%</strong> of people age 15+ had no formal schooling</p><p><strong>${f(r.x)}%</strong> of GDP went to government spending on education</p><p class="chart-note">${r.years?'Matched reporting years · '+r.years.join(', '):'Reporting years unavailable in the saved notebook'}${visible.has(id)?'':' · Outside current filters'}</p>`:`<p>${id?'No result for this country in this source.':'Select a row to pin a country here.'}</p>`}</section>`;
+      return `<div class="rank-row" role="listitem"><span class="rank-name"><small>${i+1}</small>${esc(r.name)}</span><span class="rank-track"><span class="rank-stem" style="width:${r.y}%"><i></i></span><b style="left:${r.y}%" class="${r.y>82?'near-end':''}">${f(r.y,1)}%</b></span><span class="rank-spend">${f(r.x)}%</span></div>`;
     }).join('');
   }
   function select(q,id,keyboard=false){
@@ -124,17 +109,6 @@ export function createStory({getData,notebook,world}) {
   });
   for(const id of ['story-spending','story-schooling'])$(id).addEventListener('input',()=>{options.spending=Number($('story-spending').value);options.noSchool=Number($('story-schooling').value);persist();render();});
   $('schooling-region').addEventListener('change',()=>renderSchooling(results.noSchool));
-  $('schooling-ranks').addEventListener('click',event=>{
-    const button=event.target.closest('[data-pin]');
-    if(!button)return;
-    const slot=Number(document.querySelector('[name="pin-slot"]:checked').value);
-    const other=1-slot;
-    if(pins[other]===button.dataset.pin)pins[other]=pins[slot];
-    pins[slot]=button.dataset.pin;
-    document.querySelectorAll('[name="pin-slot"]')[other].checked=true;
-    select('noSchool',button.dataset.pin);
-    $('schooling-ranks').querySelector(`[data-pin="${button.dataset.pin}"]`)?.focus({preventScroll:true});
-  });
   $('adult-sort').addEventListener('change',()=>renderBars(results.adult));$('youth-full-scale').addEventListener('change',()=>renderScatter(results.youth));
   document.querySelectorAll('[data-story-csv]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.storyCsv,result=results[q];if(options.basis==='notebook'){const rows=notebook.tables[q],columns=Object.keys(rows[0]);download(`notebook-${q}-original.csv`,savedRowsCSV(columns,rows.map(r=>columns.map(c=>r[c]))));}else{const rows=q==='noSchool'?result.rows:result.featured;download(`api-${q}-story.csv`,savedRowsCSV(['country','iso3','spending_pct_GDP','outcome_pct','matched_years','adult_literacy_context','adult_context_years','retrieved_at'],rows.map(r=>[r.name,r.id,r.x,r.y,r.years.join(';'),r.adult,r.adultYears.join(';'),getData().retrievedAt])));}}));
   countryMap=createCountryMap({world,getData,getOptions:()=>options,notebook,onSelect:(q,id)=>select(q,id),onThresholds:(spending,noSchool)=>{options.spending=spending;options.noSchool=noSchool;persist();render();}});
