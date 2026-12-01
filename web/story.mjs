@@ -1,3 +1,4 @@
+import {leastSquares} from './analysis.mjs?v=youth-fit';
 import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs?v=schooling-groups';
 import {createCountryMap} from './country-map.mjs?v=article-only';
 
@@ -68,6 +69,18 @@ export function createStory({getData,notebook,world}) {
     for(let i=0;i<=4;i++){const n=min+(100-min)*i/4;svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#d6e1e7"/>`+text(L-10,y(n)+3,f(n,min>99?2:0),'text-anchor="end"');}
     for(let i=0;i<=4;i++)svg+=text(x(xmax*i/4),H-B+21,f(xmax*i/4,1),'text-anchor="middle"');
     svg+=text(L,13,`Youth literacy (%)${min>0?' · magnified axis':''}`)+text(L+pw/2,H-5,'Education spending (% of GDP)','text-anchor="middle"');
+    const fit=leastSquares(rows);
+    const legend=$('youth-fit');
+    legend.textContent=fit
+      ? `Least-squares line · Pearson r = ${fit.r===null?'undefined':f(fit.r,4)} · ${rows.length} ${notebookMode?'saved leaders':'countries'}`
+      : 'A trend line requires at least two distinct spending values.';
+    legend.classList.toggle('has-fit',Boolean(fit));
+    if(fit){
+      const spending=rows.map(row=>row.x);
+      const left=Math.min(...spending),right=Math.max(...spending);
+      svg+=`<defs><clipPath id="youth-fit-bounds"><rect x="${L}" y="${T}" width="${pw}" height="${ph}"/></clipPath></defs>
+        <line x1="${x(left)}" x2="${x(right)}" y1="${y(fit.intercept+fit.slope*left)}" y2="${y(fit.intercept+fit.slope*right)}" stroke="#002244" stroke-width="2.5" stroke-dasharray="8 4" clip-path="url(#youth-fit-bounds)" pointer-events="none"/> `;
+    }
     for(const r of [...rows].sort((a,b)=>Number(a.id===selected.youth)-Number(b.id===selected.youth))){const active=r.id===selected.youth;svg+=`<circle class="chart-point" cx="${x(r.x)}" cy="${y(r.y)}" r="${active?7:notebookMode?6:4}" fill="${featured.has(r.id)?'#0076a3':'#00638b'}" fill-opacity="${featured.has(r.id)?1:.5}" stroke="${active?'#002244':'#ffffff'}" stroke-width="${active?2:.7}" data-story-country="${r.id}" data-story-question="youth" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'youth'))}"><title>${esc(pointLabel(r,'youth'))}</title></circle>`;
       if(notebookMode||active)svg+=text(Math.max(L+16,Math.min(W-R-16,x(r.x))),Math.max(T+13,y(r.y)-13),r.id,'text-anchor="middle" pointer-events="none"');}
     target.innerHTML=svg+'</svg>';

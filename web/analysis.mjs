@@ -64,11 +64,17 @@ export function compare(data,state) {
 }
 
 export function pearson(rows) {
-  if(rows.length<3)return null;
+  return rows.length<3?null:leastSquares(rows)?.r??null;
+}
+
+export function leastSquares(rows) {
+  if(rows.length<2)return null;
   const mx=mean(rows.map(r=>r.x)),my=mean(rows.map(r=>r.y));
   let xy=0,xx=0,yy=0;
   for(const r of rows){const x=r.x-mx,y=r.y-my;xy+=x*y;xx+=x*x;yy+=y*y;}
-  return xx>0&&yy>0?Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))):null;
+  if(!xx)return null;
+  const slope=xy/xx;
+  return {slope,intercept:my-slope*mx,r:yy?Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy))):null};
 }
 
 export function analyticalCSV(result,state,data) {
