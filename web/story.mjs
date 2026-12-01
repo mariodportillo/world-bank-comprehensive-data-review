@@ -33,7 +33,8 @@ export function createStory({getData,notebook,onInspect,world}) {
       const r=result.rows.find(r=>r.id===selected[q]);
       $(`story-${q}-readout`).textContent=r?pointLabel(r,q):'No observations in this view.';
       const follow=document.querySelector(`[data-follow="${q}"]`);follow.disabled=!r;follow.textContent=r?`Compare ${r.name} with API history →`:'No country selected';
-      $(`story-${q}-evidence`).innerHTML=evidence(q,result);
+      const evidencePanel=$(`story-${q}-evidence`);
+      if(evidencePanel)evidencePanel.innerHTML=evidence(q,result);
       $(`story-${q}-scope`).textContent=archived?`Original notebook · ${result.rows.length} saved country rows${q==='noSchool'?' · Threshold experiments use the saved rounded averages':''}`:`API extract · ${result.rows.length} countries with matched observations · 2000–2025`;
     }
     const top=youth.featured[0],low=adult.featured[0];
