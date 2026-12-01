@@ -236,7 +236,8 @@ main, footer {
 .map-country-card .map-selection-region,
 .map-country-card .map-value-label,
 .map-country-card .chart-note,
-.map-country-card small {
+.map-country-card small,
+.map-country-card .country-values small {
   font-size: clamp(.875rem, .8rem + .2vw, 1rem);
 }
 

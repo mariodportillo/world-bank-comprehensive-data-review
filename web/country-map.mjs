@@ -3,7 +3,12 @@ import {MAP_COLORS,WORLD_VIEW,readMapOptions,mapColor,mapData,locatedMapRows,cla
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=(v,n=2)=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n}):'—';
-const outcomeNames={youth:'Youth literacy',adult:'Adult literacy',noSchool:'No schooling'};
+const mapIndicators = {
+  youth: {name:'Literacy among people age 15–24', description:'of people age 15–24 could read and write'},
+  adult: {name:'Literacy among people age 15+', description:'of people age 15+ could read and write'},
+  noSchool: {name:'People age 15+ with no formal schooling', description:'of people age 15+ had no formal schooling'},
+  spending: {name:'Government education spending as a share of GDP', description:'of GDP went to government spending on education'}
+};
 
 export function createCountryMap({world,getData,getOptions,notebook,onSelect,onInspect,onThresholds}) {
   let state=readMapOptions(location.search,getData()),view=[...WORLD_VIEW],context, popupCountry=null, rowsById=new Map(),drag=null,suppressClick=false;
@@ -22,7 +27,7 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
     popup.hidden=!row||x<0||x>1||y<0||y>1;
     if(popup.hidden)return;
     $('map-popup-name').textContent=row.name;
-    $('map-popup-value').textContent=`${metricName()} · ${valueLabel(row)}`;
+    $('map-popup-value').textContent=`${row.value==null?`${metricName()} · ${valueLabel(row)}`:valueLabel(row)}`;
     $('map-popup-scope').textContent=row.noPair?'No matched spending and outcome observations in 2000–2025.':
       getOptions().basis==='notebook'?'Original notebook averages':
       (metric()==='adult'?row.adultYears:row.years).length
@@ -44,13 +49,13 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
   function metric(){return state.metric==='adult'&&state.question!=='noSchool'?'outcome':state.metric;}
   function valueLabel(row){
     if(row.noPair)return 'No matched estimate';
-    return row.value==null?'No value reported':`${f(row.value)} ${unit()}`;
+    return row.value==null?'No value reported':`${f(row.value)}% ${indicator().description}`;
   }
-  function metricName(){return metric()==='spending'?'Education spending':metric()==='adult'?'Adult literacy context':outcomeNames[state.question];}
-  function unit(){return metric()==='spending'?'% GDP':state.question==='youth'&&metric()==='outcome'?'% ages 15–24':'% ages 15+';}
+  function indicator(){return mapIndicators[metric()==='outcome'?state.question:metric()];}
+  function metricName(){return indicator().name;}
   function readout(r){
     if(r.noPair)return `${r.name} · No matched spending and outcome observations`;
-    return `${r.name} · ${metricName()} ${f(r.value)} ${unit()} · ${r.state==='below'?'Below at least one cutoff · ':r.state==='missing'?'No value for this measure · ':''}${getOptions().basis==='notebook'?'Saved notebook averages; reporting years unavailable':metric()==='adult'?`${r.adultYears.length} context ${r.adultYears.length===1?'year':'years'}: ${r.adultYears.join(', ')||'none reported'}`:`${r.n} matched ${r.n===1?'year':'years'}: ${r.years.join(', ')}`}`;
+    return `${r.name} · ${valueLabel(r)} · ${r.state==='below'?'Below at least one cutoff · ':r.state==='missing'?'No value for this measure · ':''}${getOptions().basis==='notebook'?'Saved notebook averages; reporting years unavailable':metric()==='adult'?`${r.adultYears.length} context ${r.adultYears.length===1?'year':'years'}: ${r.adultYears.join(', ')||'none reported'}`:`${r.n} matched ${r.n===1?'year':'years'}: ${r.years.join(', ')}`}`;
   }
   function rowFill(r){return !r?'#d4dce2':r.state==='below'?'#fff0c8':r.state==='missing'?'url(#map-missing-pattern)':mapColor(r.value,metric());}
   function render(){
@@ -67,7 +72,7 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
     const selectedId=state.country;
     host.replaceChildren(popup);
     $('map-question').value=state.question;$('map-region').value=state.region;$('map-matches').checked=state.onlyMatches;
-    $('map-metric').innerHTML=`<option value="outcome">${outcomeNames[state.question]} (${state.question==='youth'?'% ages 15–24':'% ages 15+'})</option><option value="spending">Education spending (% GDP)</option>${state.question==='noSchool'?'<option value="adult">Adult literacy context (% ages 15+)</option>':''}`;
+    $('map-metric').innerHTML=`<option value="outcome">${mapIndicators[state.question].name}</option><option value="spending">${mapIndicators.spending.name}</option>${state.question==='noSchool'?`<option value="adult">${mapIndicators.adult.name}</option>`:''}`;
     $('map-metric').value=metric();
     $('map-threshold-controls').hidden=state.question!=='noSchool';
     $('map-spending').value=options.spending;$('map-schooling').value=options.noSchool;
@@ -95,11 +100,11 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
     const located=locatedMapRows(world,context.colored);
     const withoutPairs=[...rowsById.values()].filter(row=>row.noPair).length;
     $('map-coverage').textContent=`${context.colored.length} colored countries in this region/result: ${located.polygons.length} outlines and ${located.points.length} capital ${located.points.length===1?'locator':'locators'}.${withoutPairs?` ${withoutPairs} have no matched years.`:''}${context.missing.length?` ${context.missing.length} lack this measure.`:''}${context.below.length?` ${context.below.length} are muted below a cutoff.`:''}${located.unlocated.length?` ${located.unlocated.length} have no map location and remain available in the country finder.`:''}`;
-    $('map-scope-note').textContent=options.basis==='notebook'?`This map contains the notebook’s saved ${state.question==='youth'?'five youth-literacy leaders':state.question==='adult'?'ten lowest adult-literacy results':'35 original spending/no-schooling matches'}. Gray countries are outside this result or region, not zero. The full 192/194-group correlation inputs were not saved. ${state.question==='noSchool'?'Lowering cutoffs cannot add countries omitted from the original query; experiments use rounded saved averages.':''}`:`Only countries with a spending–${outcomeNames[state.question].toLowerCase()} same-year pair in 2000–2025 are included. Color compares their country averages; reporting years can differ between countries. ${state.question==='noSchool'?'No-schooling observations end in 2010; adult literacy is optional context from those matched years.':''} Hatching marks countries with no matched years or no value for the selected measure. Gray areas are outside the region or country catalog.`;
+    $('map-scope-note').textContent=options.basis==='notebook'?`This map contains the notebook’s saved ${state.question==='youth'?'five youth-literacy leaders':state.question==='adult'?'ten lowest adult-literacy results':'35 original spending/no-schooling matches'}. Gray countries are outside this result or region, not zero. The full 192/194-group correlation inputs were not saved. ${state.question==='noSchool'?'Lowering cutoffs cannot add countries omitted from the original query; experiments use rounded saved averages.':''}`:`Only countries with a spending–${{youth:'youth literacy',adult:'adult literacy',noSchool:'schooling attainment'}[state.question]} same-year pair in 2000–2025 are included. Color compares their country averages; reporting years can differ between countries. ${state.question==='noSchool'?'No-schooling observations end in 2010; adult literacy is optional context from those matched years.':''} Hatching marks countries with no matched years or no value for the selected measure. Gray areas are outside the region or country catalog.`;
   }
   function renderLegend(){
     const breaks=metric()==='spending'?[0,2,4,6,8]:[0,20,40,60,80];
-    $('map-legend').innerHTML=`<span class="map-legend-title">${metricName()} (${unit()}) · Higher values are darker</span>${breaks.map((n,i)=>`<span><i style="background:${MAP_COLORS[i]}"></i>${n}${i===4?(metric()==='spending'?'+':'–100'):`–<${breaks[i+1]}`}</span>`).join('')}<span><i class="map-neutral"></i>Outside result / region</span>${state.question==='noSchool'&&state.onlyMatches?'<span><i class="map-below"></i>Below cutoff</span>':''}${getOptions().basis==='api'?'<span><i class="map-missing"></i>No value or no matched years</span>':''}`;
+    $('map-legend').innerHTML=`<span class="map-legend-title">${metricName()} (%) · Higher values are darker</span>${breaks.map((n,i)=>`<span><i style="background:${MAP_COLORS[i]}"></i>${n}${i===4?(metric()==='spending'?'+':'–100'):`–<${breaks[i+1]}`}</span>`).join('')}<span><i class="map-neutral"></i>Outside result / region</span>${state.question==='noSchool'&&state.onlyMatches?'<span><i class="map-below"></i>Below cutoff</span>':''}${getOptions().basis==='api'?'<span><i class="map-missing"></i>No value or no matched years</span>':''}`;
   }
   function renderCountries(){
     const search=$('map-search').value.trim().toLowerCase();
@@ -117,7 +122,7 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
       return;
     }
     const scope=getOptions().basis==='notebook'?'Saved notebook averages. Reporting-year ranges were not saved.':`Matched reporting years: ${row.years.join(', ')}. Values average the same years for spending and the outcome.`;
-    $('map-country-detail').innerHTML=`<p class="eyebrow">Selected country / ${row.id}</p><h3>${esc(row.name)}</h3><p class="map-selection-region">${esc(row.region)}</p><p class="map-value-label">${metricName()}</p><p class="map-value-number">${row.value==null?'No value reported':`${f(row.value)} <small>${unit()}</small>`}</p><div class="country-values"><div><span>${f(row.x)}</span><small>Education spending<br>% of GDP</small></div><div><span>${f(row.y)}</span><small>${outcomeNames[state.question]}<br>${state.question==='youth'?'% ages 15–24':'% ages 15+'}</small></div></div>${state.question==='noSchool'?`<p class="chart-note">Adult literacy context: ${row.adult==null?'No value reported':`${f(row.adult)}%`}${getOptions().basis==='api'&&row.adultYears.length?` · ${row.adultYears.join(', ')}`:''}. ${row.qualifies?'Above both current cutoffs.':'Below at least one current cutoff.'}</p>`:''}<p class="chart-note">${esc(scope)}</p>${located.points.length?'<p class="chart-note">Circle position: World Bank capital coordinates. The country’s outline is absent at this map scale.</p>':''}${located.unlocated.length?'<p class="chart-note map-unlocated">No location available in this basemap. Country values remain available here.</p>':''}`;
+    $('map-country-detail').innerHTML=`<p class="eyebrow">Selected country / ${row.id}</p><h3>${esc(row.name)}</h3><p class="map-selection-region">${esc(row.region)}</p><p class="map-value-number">${row.value==null?'No value reported':`${f(row.value)}%`}</p><p class="map-value-label">${row.value==null?metricName():indicator().description}</p><div class="country-values"><div><span>${f(row.x)}%</span><small>${mapIndicators.spending.description}</small></div><div><span>${f(row.y)}%</span><small>${mapIndicators[state.question].description}</small></div></div>${state.question==='noSchool'?`<p class="chart-note">Adult literacy context: ${row.adult==null?'No value reported':`${f(row.adult)}%`}${getOptions().basis==='api'&&row.adultYears.length?` · ${row.adultYears.join(', ')}`:''}. ${row.qualifies?'Above both current cutoffs.':'Below at least one current cutoff.'}</p>`:''}<p class="chart-note">${esc(scope)}</p>${located.points.length?'<p class="chart-note">Circle position: World Bank capital coordinates. The country’s outline is absent at this map scale.</p>':''}${located.unlocated.length?'<p class="chart-note map-unlocated">No location available in this basemap. Country values remain available here.</p>':''}`;
     $('map-history').textContent=`Compare ${row.name} with API history →`;
   }
   function updateView(){

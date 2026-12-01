@@ -1,7 +1,6 @@
 import {QUESTIONS, readState, compare, indexMetric, analyticalCSV} from './analysis.mjs';
 import {createWorldBankClient} from './world-bank.mjs';
-import {createStory} from './story.mjs?v=map-pinch';
-import {createArchive} from './notebook-archive.mjs';
+import {createStory} from './story.mjs?v=indicator-labels';
 
 const $=id=>document.getElementById(id);
 const isArticle=Boolean($('research'));
@@ -209,10 +208,9 @@ async function initArticle(){
 async function init(){
   try{
     if(isArticle){await initArticle();return;}
-    const [apiPayload,notebookPayload,archive]=await Promise.all(['research.json','notebook-findings.json','notebook-archive.json'].map(loadJSON));
+    const [apiPayload,notebookPayload]=await Promise.all(['research.json','notebook-findings.json'].map(loadJSON));
     data=apiPayload;notebook=notebookPayload;metadataDate=data.metadataRetrievedAt??data.retrievedAt;state=readState(location.search||location.hash,data);
     $('article-link').href=`./${location.search}`;
-    createArchive(archive);
     $('notebook-provenance').textContent=notebook.provenance;historicalTable();$('notebook-question').addEventListener('change',historicalTable);
     const regions=[...new Map(data.countries.map(c=>[c.regionId,c.region.trim()])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
     $('region').insertAdjacentHTML('beforeend',regions.map(([id,name])=>`<option value="${escape(id)}">${escape(name)}</option>`).join(''));
