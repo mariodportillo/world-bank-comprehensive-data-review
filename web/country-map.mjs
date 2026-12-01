@@ -10,7 +10,7 @@ const mapIndicators = {
   spending: {name:'Government education spending as a share of GDP', description:'of GDP went to government spending on education'}
 };
 
-export function createCountryMap({world,getData,getOptions,notebook,onSelect,onInspect,onThresholds}) {
+export function createCountryMap({world,getData,getOptions,notebook,onSelect,onThresholds}) {
   let state=readMapOptions(location.search,getData()),view=[...WORLD_VIEW],popupCountry=null, rowsById=new Map(),drag=null,suppressClick=false;
   const host=$('country-map');
   const popup=$('map-popup');
@@ -110,16 +110,14 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
   }
   function renderDetail(){
     const row=rowsById.get(state.country),located=locatedMapRows(world,row?[row]:[]);
-    $('map-focus').disabled=!row||Boolean(located.unlocated.length);$('map-history').disabled=!row;
+    $('map-focus').disabled=!row||Boolean(located.unlocated.length);
     if(!row){$('map-country-detail').innerHTML='<p class="empty">Choose a country in this result and region to inspect its values.</p>';return;}
     if(row.noPair){
-      $('map-country-detail').innerHTML=`<h3>${esc(row.name)}</h3><p>No matched spending and outcome observations in 2000–2025. Individual series may still have observations in the API history.</p>`;
-      $('map-history').textContent=`Compare ${row.name} with API history →`;
+      $('map-country-detail').innerHTML=`<h3>${esc(row.name)}</h3><p>No matched spending and outcome observations in 2000–2025.</p>`;
       return;
     }
     const scope=getOptions().basis==='notebook'?'Saved notebook averages. Reporting-year ranges were not saved.':`Matched reporting years: ${row.years.join(', ')}. Values average the same years for spending and the outcome.`;
     $('map-country-detail').innerHTML=`<p class="eyebrow">Selected country / ${row.id}</p><h3>${esc(row.name)}</h3><p class="map-selection-region">${esc(row.region)}</p><p class="map-value-number">${row.value==null?'No value reported':`${f(row.value)}%`}</p><p class="map-value-label">${row.value==null?metricName():indicator().description}</p><div class="country-values"><div><span>${f(row.x)}%</span><small>${mapIndicators.spending.description}</small></div><div><span>${f(row.y)}%</span><small>${mapIndicators[state.question].description}</small></div></div>${state.question==='noSchool'?`<p class="chart-note">Adult literacy context: ${row.adult==null?'No value reported':`${f(row.adult)}%`}${getOptions().basis==='api'&&row.adultYears.length?` · ${row.adultYears.join(', ')}`:''}. ${row.qualifies?'Above both current cutoffs.':'Below at least one current cutoff.'}</p>`:''}<p class="chart-note">${esc(scope)}</p>${located.points.length?'<p class="chart-note">Circle position: World Bank capital coordinates. The country’s outline is absent at this map scale.</p>':''}${located.unlocated.length?'<p class="chart-note map-unlocated">No location available in this basemap. Country values remain available here.</p>':''}`;
-    $('map-history').textContent=`Compare ${row.name} with API history →`;
   }
   function updateView(){
     const svg=host.querySelector('svg');if(!svg)return;
@@ -235,7 +233,6 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onI
   $('map-search').addEventListener('input',renderCountries);$('map-country').addEventListener('change',()=>choose($('map-country').value));
   for(const id of ['map-spending','map-schooling'])$(id).addEventListener('input',()=>onThresholds(Number($('map-spending').value),Number($('map-schooling').value)));
   $('map-focus').addEventListener('click',()=>{view=countryMapView(world,state.country);popupCountry=state.country;updateView();host.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});host.querySelector(`[data-map-country="${state.country}"]`)?.focus({preventScroll:true});});
-  $('map-history').addEventListener('click',()=>{if(rowsById.has(state.country))onInspect(state.question,state.country,getOptions(),true);});
   return {
     render,
     selectChapter(question,id){

@@ -1,5 +1,5 @@
 import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs';
-import {createCountryMap} from './country-map.mjs?v=map-controls';
+import {createCountryMap} from './country-map.mjs?v=article-only';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -9,7 +9,7 @@ const label={youth:'Youth literacy',adult:'Adult literacy',noSchool:'No schoolin
 const text=(x,y,value,attr='')=>`<text x="${x}" y="${y}" fill="#4f6273" font-family="Arial, Helvetica, sans-serif" font-size="11" ${attr}>${esc(value)}</text>`;
 function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
-export function createStory({getData,notebook,onInspect,world}) {
+export function createStory({getData,notebook,world}) {
   let countryMap;
   let options=readStoryOptions(location.search);
   const selected={youth:'UZB',adult:'SOM',noSchool:'YEM'};
@@ -32,7 +32,6 @@ export function createStory({getData,notebook,onInspect,world}) {
       if(!(q==='adult'?result.featured:result.rows).some(r=>r.id===selected[q]))selected[q]=result.featured[0]?.id??result.rows[0]?.id;
       const r=result.rows.find(r=>r.id===selected[q]);
       $(`story-${q}-readout`).textContent=r?pointLabel(r,q):'No observations in this view.';
-      const follow=document.querySelector(`[data-follow="${q}"]`);follow.disabled=!r;follow.textContent=r?`Compare ${r.name} with API history →`:'No country selected';
       const evidencePanel=$(`story-${q}-evidence`);
       if(evidencePanel)evidencePanel.innerHTML=evidence(q,result);
       $(`story-${q}-scope`).textContent=archived?`Original notebook · ${result.rows.length} saved country rows${q==='noSchool'?' · Threshold experiments use the saved rounded averages':''}`:`API extract · ${result.rows.length} countries with matched observations · 2000–2025`;
@@ -107,9 +106,8 @@ export function createStory({getData,notebook,onInspect,world}) {
   $('matrix-sort').addEventListener('change',()=>{options.sort=$('matrix-sort').value;persist();renderMatrix(results.noSchool);});
   $('matrix-search').addEventListener('input',()=>renderMatrix(results.noSchool));$('matrix-matches').addEventListener('change',()=>renderMatrix(results.noSchool));
   $('adult-sort').addEventListener('change',()=>renderBars(results.adult));$('youth-full-scale').addEventListener('change',()=>renderScatter(results.youth));
-  document.querySelectorAll('[data-investigate],[data-follow]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.investigate??button.dataset.follow;onInspect(q,selected[q],options,Boolean(button.dataset.follow));}));
   document.querySelectorAll('[data-story-csv]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.storyCsv,result=results[q];if(options.basis==='notebook'){const rows=notebook.tables[q],columns=Object.keys(rows[0]);download(`notebook-${q}-original.csv`,savedRowsCSV(columns,rows.map(r=>columns.map(c=>r[c]))));}else{const rows=q==='noSchool'?result.rows:result.featured;download(`api-${q}-story.csv`,savedRowsCSV(['country','iso3','spending_pct_GDP','outcome_pct','matched_years','adult_literacy_context','adult_context_years','retrieved_at'],rows.map(r=>[r.name,r.id,r.x,r.y,r.years.join(';'),r.adult,r.adultYears.join(';'),getData().retrievedAt])));}}));
-  countryMap=createCountryMap({world,getData,getOptions:()=>options,notebook,onSelect:(q,id)=>select(q,id),onInspect,onThresholds:(spending,noSchool)=>{options.spending=spending;options.noSchool=noSchool;persist();render();}});
+  countryMap=createCountryMap({world,getData,getOptions:()=>options,notebook,onSelect:(q,id)=>select(q,id),onThresholds:(spending,noSchool)=>{options.spending=spending;options.noSchool=noSchool;persist();render();}});
   if(countryMap.initial.country)selected[countryMap.initial.question]=countryMap.initial.country;
   $('youth-full-scale').checked=options.basis==='api';
   return {render,restore(){options=readStoryOptions(location.search);const mapState=countryMap.restore();if(mapState.country)selected[mapState.question]=mapState.country;$('youth-full-scale').checked=options.basis==='api';render();}};

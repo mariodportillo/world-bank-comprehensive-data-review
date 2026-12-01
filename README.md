@@ -23,13 +23,11 @@ Open http://127.0.0.1:4173. Switch to **Original notebook comparison**: the yout
 
 Select countries in the scatterplot or top-five buttons, toggle the magnified/full literacy axis, reorder the adult-literacy bars by spending or literacy, or search/sort/filter the country-by-indicator heatmap. The two sliders use strict greater-than cutoffs. The notebook heatmap contains only the 35 original matches; reducing cutoffs cannot recover countries the original query omitted. Experiments in this view use rounded saved values.
 
-**Compare this country with API history** explicitly opens a detailed API comparison with a linked scatterplot, country rankings, an observation history and coverage counts. It supports region filters, a custom period, a minimum matched-year count, a single common year, country search and CSV export. The URL records changes to this comparison; section navigation retains those settings. The story’s API mode keeps its stated 2000–2025 window independently of the comparison controls. Its notebook mode preserves the original independently averaged series, whose full contributing year ranges are unknown. The story source, threshold settings and heatmap sort are also recorded in the URL.
-
 The original general explorer remains at `web/explorer.html`, linked as **Indicator library**. It contains 12,537 definitions across EdStats, WDI, Gender Statistics, Education Policy, Human Capital Index and historical Global Partnership for Education. Those are full catalogs of selected databases, including contextual measures; they are not an exhaustive inventory of every World Bank product. That catalog was retrieved October 29, 2026 and can be refreshed per database in the browser.
 
 ## Editing the article
 
-Edit the headline, introduction and figure commentary in `web/index.html`. Each of the four figures has a nearby `data-commentary` block for ordinary HTML paragraphs. Add prose outside the paragraphs with IDs, which update when the reader switches data sources. The `Data and methods` section collects the detailed analysis, notebook archive, and indicator library.
+Edit the headline, introduction and figure commentary in `web/index.html`. Each of the four figures has a nearby `data-commentary` block for ordinary HTML paragraphs. Add prose outside the paragraphs with IDs, which update when the reader switches data sources.
 
 The website uses Solid Blue (#002244), Bright Blue (#009FDA), white, and derived blue shades for the quantitative scales. Arial is shared by the article and figures. [World Bank Group Branding and Visual Identity Guidelines, pp. 18–22](https://thedocs.worldbank.org/en/doc/723361567518322252-0060022019/original/WBGBrandingandVisualIdentityGuidelinesFebruary2016.pdf)
 
@@ -37,7 +35,7 @@ The website uses Solid Blue (#002244), Bright Blue (#009FDA), white, and derived
 
 The **Map** section is a fourth, linked visualization. It defaults to the World Bank API spending and no-schooling comparison. Hatching identifies countries without matched reporting years or a value for the selected measure. The map and article share the notebook/API source switch and threshold settings. Select a different country group to map the youth top five or adult bottom ten; API mode uses the full eligible sample for that question. Change the color measure between the selected outcome, spending as % GDP, and (for the schooling group) adult-literacy context.
 
-Use the region filter, country-name/code finder, keyboard-selectable country shapes, zoom/pan buttons, drag-to-pan, reset, and **Zoom to this country**. Selection updates the corresponding article chapter. **Compare with API history** opens the separately labeled analytical workspace for that country. Map group, metric, region, selected country and cutoff-muting settings are recorded in the URL alongside the story settings. Regions follow the saved World Bank country catalog.
+Use the region filter, country-name/code finder, keyboard-selectable country shapes, zoom/pan buttons, drag-to-pan, reset, and **Zoom to this country**. Selection updates the corresponding article chapter. Map group, metric, region, selected country and cutoff-muting settings are recorded in the URL alongside the story settings. Regions follow the saved World Bank country catalog.
 
 Colors use fixed, labeled bins: outcome/context percentages in 20-point bands, and spending in 2-point GDP bands (last bin 8%+). The darkest shade means a higher value, not better educational performance. Gray means outside the selected result/region; pale peach means below the current cutoffs; hatching means no reported value for the selected measure. Reported zero receives the lowest data color. Optional adult-literacy context retains its own reporting years when only some spending–schooling pair years have literacy observations.
 
@@ -64,7 +62,7 @@ The main story uses these four indicators. The API comparison preserves source i
 
 The saved API extract was retrieved **November 28, 2026** and covers 1990–2025. Literacy observations end in 2024; Barro-Lee schooling observations end in 2010. WDI reports a November 11, 2026 database update; EdStats reports June 25, 2024. A database update date is not the observation year. Six other measures from the notebook are linked to the full explorer, including no education at ages 25+, youth population cohorts and mortality.
 
-The site reads the original notebook outputs plus a compact, genuine API extract in `web/data/research.json` at startup. This avoids making first render depend on upstream response time. **Refresh from API** explicitly updates all four observation series for 1990–2025 during the browser session. The current extract stays visible until every request succeeds. Cancellation or failure retains it. Definitions and the country catalog keep their separately disclosed saved retrieval date. A session refresh is not persisted to the repository.
+The site reads the original notebook outputs plus a compact, genuine API extract in `web/data/research.json` at startup. This avoids making first render depend on upstream response time. **Refresh live World Bank data** updates all four observation series for 1990–2025 during the browser session. The current extract stays visible until every request succeeds. A failed refresh retains it. Definitions and the country catalog keep their separately disclosed saved retrieval date. A session refresh is not persisted to the repository.
 
 To regenerate the saved extract and its definitions/catalog, use Python 3 (standard library only):
 
@@ -86,7 +84,7 @@ CSV exports contain all eligible analytical rows, exact matched years/counts, op
 
 ## Notebook provenance
 
-`web/data/notebook-findings.json` contains the five core result tables: top-five youth literacy (cell 59), youth correlation (61), bottom-ten adult literacy (65), adult correlation (67), and the 35-country threshold result (71). `web/data/notebook-archive.json` additionally preserves **all 26 saved public-result tables (884 rows)**, including the supporting education/mortality analyses, dataset audits, both RANK/ROW_NUMBER results and the later ten-row example of question 3. Each table includes its original SQL literal and row-limit flag. The searchable evidence archive displays them all and supports original-table CSV downloads. The original notebook, assignment instructions, account configuration, authentication cells and embedded images are not published.
+`web/data/notebook-findings.json` contains the five core result tables: top-five youth literacy (cell 59), youth correlation (61), bottom-ten adult literacy (65), adult correlation (67), and the 35-country threshold result (71). `web/data/notebook-archive.json` additionally preserves **all 26 saved public-result tables (884 rows)**, including the supporting education/mortality analyses, dataset audits, both RANK/ROW_NUMBER results and the later ten-row example of question 3. Each table includes its original SQL literal and row-limit flag. The original notebook, assignment instructions, account configuration, authentication cells and embedded images are not published.
 
 To regenerate the evidence archive without executing notebook code:
 
@@ -100,7 +98,7 @@ The main notebook queries average each series over all its available years and t
 
 ## Files and validation
 
-- `web/index.html`, `research.css`, `research-app.mjs`: guided story and comparison interactions.
+- `web/index.html`, `research.css`, `research-app.mjs`: guided story and map interactions.
 - `web/analysis.mjs`: pure matched-year API analysis, correlation, state validation and analytical CSV.
 - `web/story.mjs`, `notebook-model.mjs`: notebook-first narrative, source switching, three distinct chart forms and source-specific findings.
 - `web/notebook-archive.mjs`: searchable saved results, original SQL and CSV exports.
@@ -124,8 +122,8 @@ The [CS448B final-project brief](https://magrawala.github.io/cs448b-fa26/finalPr
 
 | Chart | Reader task | Interaction beyond a tooltip |
 | --- | --- | --- |
-| Scatterplot | Compare the five youth-literacy leaders and the size of their differences | Magnified/full scale, country selection, API history and source comparison |
-| Ranked bar chart | Investigate the adult-literacy bottom ten and their spending | Reorder the fixed cohort by literacy/spending/name, select a country, inspect API history |
+| Scatterplot | Compare the five youth-literacy leaders and the size of their differences | Magnified/full scale, country selection, and source comparison |
+| Ranked bar chart | Investigate the adult-literacy bottom ten and their spending | Reorder the fixed cohort by literacy/spending/name, select a country |
 | Country-by-indicator heatmap | Examine schooling, spending and literacy together | Cutoff experiments, match filtering, search, sorting and country drill-down |
 | Geographic choropleth with small-economy locators | Locate patterns across countries and regions | Shared source/cutoffs, measure and region filters, country selection, zoom, pan and linked history |
 
