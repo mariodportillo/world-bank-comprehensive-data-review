@@ -5,7 +5,7 @@
 <meta name="description" content="Investigate education spending, literacy, and schooling through linked country comparisons and transparent World Bank data.">
 <meta name="theme-color" content="#002244">
 <title>Education spending and the literacy divide · World Bank Comprehensive Data Review</title>
-<link rel="stylesheet" href="./research.css?v=map-controls"><script type="module" src="./research-app.mjs?v=youth-shortcuts"></script>
+<link rel="stylesheet" href="./research.css?v=schooling-groups"><script type="module" src="./research-app.mjs?v=schooling-groups"></script>
 </head>
 <body>
 <a class="skip" href="#research">Skip to article</a>
@@ -95,11 +95,31 @@
 <section class="story-chapter" id="chapter-noSchool" aria-labelledby="story-noSchool-title">
   <div class="article-prose">
     <h2 id="story-noSchool-title">Who never went to school?</h2>
-    <p>Return to the countries on the opening map. Read across each row to compare a country’s spending, the share of adults who never attended school, and the share who can read and write.</p>
+    <p>Where did substantial education spending coexist with a large share of people age 15+ who had no formal schooling? Move either cutoff to see how countries shift between the four groups.</p>
   </div>
   <figure class="story-visual">
-    <figcaption><h3 id="story-noSchool-chart-title">The 35-country finding, measure by measure</h3><p class="chart-note" id="story-noSchool-scope"></p></figcaption>
-    <div class="story-sliders"><label for="story-spending">Spending &gt; <output id="story-spending-value">4</output>% GDP<input id="story-spending" type="range" min="0" max="12" step="0.5" value="4"></label><label for="story-schooling">No schooling &gt; <output id="story-schooling-value">10</output>%<input id="story-schooling" type="range" min="0" max="80" step="5" value="10"></label></div><div class="matrix-controls"><label for="matrix-sort">Order countries<select id="matrix-sort"><option value="noSchool">No schooling: highest first</option><option value="spending">Spending: highest first</option><option value="adult">Adult literacy: highest first</option><option value="name">Country name</option></select></label><label for="matrix-search">Find a country<input id="matrix-search" type="search" placeholder="Search this result…"></label></div><label class="checkbox"><input id="matrix-matches" type="checkbox" checked> Show only countries above both cutoffs</label><p id="matrix-count" class="matrix-count" role="status"></p><div id="story-noSchool-chart" class="story-chart"></div><p id="matrix-legend" class="chart-note"></p><p class="story-readout" id="story-noSchool-readout" aria-live="polite"></p><details class="story-evidence"><summary>Inspect the complete source result</summary><div id="story-noSchool-evidence" class="table-scroll"></div><button type="button" class="text-button" data-story-csv="noSchool">Download these source results ↓</button></details>
+    <figcaption>
+      <h3>Education spending and access to schooling</h3>
+      <p class="chart-note" id="story-noSchool-scope"></p>
+    </figcaption>
+    <div class="story-sliders">
+      <label for="story-spending">Spending above <output id="story-spending-value">4</output>% of GDP<input id="story-spending" type="range" min="0" max="12" step="0.5" value="4"></label>
+      <label for="story-schooling">No formal schooling above <output id="story-schooling-value">10</output>% of people age 15+<input id="story-schooling" type="range" min="0" max="80" step="5" value="10"></label>
+    </div>
+    <div class="schooling-grid" role="group" aria-label="Country groups by spending and schooling cutoffs">
+      <button type="button" class="schooling-group" data-schooling-group="schooling" aria-pressed="false"></button>
+      <button type="button" class="schooling-group" data-schooling-group="both" aria-pressed="true"></button>
+      <button type="button" class="schooling-group" data-schooling-group="neither" aria-pressed="false"></button>
+      <button type="button" class="schooling-group" data-schooling-group="spending" aria-pressed="false"></button>
+    </div>
+    <p id="schooling-group-status" class="chart-note" role="status"></p>
+    <div class="schooling-picker">
+      <label for="schooling-country">Country in the selected group
+        <select id="schooling-country"></select>
+      </label>
+    </div>
+    <p class="story-readout" id="story-noSchool-readout" aria-live="polite"></p>
+    <details class="story-evidence"><summary>Inspect the complete source result</summary><div id="story-noSchool-evidence" class="table-scroll"></div><button type="button" class="text-button" data-story-csv="noSchool">Download these source results ↓</button></details>
   </figure>
   <div class="article-prose commentary" data-commentary="noSchool">
     <!-- Add or edit the noSchool commentary here. The paragraphs with IDs follow the selected source. -->

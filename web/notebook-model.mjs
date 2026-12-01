@@ -23,6 +23,13 @@ export function storyResult(data,notebook,question,options) {
   return {...result,correlationN:result.rows.length,basis:'api',spending:options.spending,noSchool:options.noSchool};
 }
 
+export function schoolingGroup(row, {spending,noSchool}) {
+  const meetsSpending=row.x>spending;
+  const meetsSchooling=row.y>noSchool;
+  if(meetsSchooling)return meetsSpending?'both':'schooling';
+  return meetsSpending?'spending':'neither';
+}
+
 export function matrixRows(result,{sort='noSchool',search='',onlyMatches=true}={}) {
   const q=search.trim().toLowerCase();
   const rows=result.rows.filter(r=>(!onlyMatches||r.qualifies)&&`${r.name} ${r.id}`.toLowerCase().includes(q));

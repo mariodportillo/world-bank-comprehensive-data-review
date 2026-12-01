@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {notebookResult,storyResult,matrixRows,readStoryOptions,savedRowsCSV} from '../web/notebook-model.mjs';
+import {notebookResult,storyResult,matrixRows,schoolingGroup,readStoryOptions,savedRowsCSV} from '../web/notebook-model.mjs';
 const read=name=>JSON.parse(readFileSync(new URL(`../web/data/${name}.json`,import.meta.url)));
 const notebook=read('notebook-findings'),data=read('research'),archive=read('notebook-archive');
 test('the original story preserves all five youth leaders, exact averages and full-query correlation',()=>{
@@ -64,4 +64,15 @@ test('original-table CSV keeps saved decimal precision, country names and all 35
  const t=archive.outputs.find(t=>t.cell===71),csv=savedRowsCSV(t.columns,t.rows);
  assert.equal(csv.split('\r\n').length,37);assert.ok(csv.includes('"Yemen, Rep.","YEM","82.22","8.01","45.59"'));
  assert.equal(savedRowsCSV(['x'],[['Country, "Example"']]),'"x"\r\n"Country, ""Example"""\r\n');
+});
+
+test('four schooling groups partition the API sample using strict cutoffs',()=>{
+ const cutoffs={basis:'api',spending:4,noSchool:10};
+ const result=storyResult(data,notebook,'noSchool',cutoffs);
+ const groups=result.rows.map(row=>schoolingGroup(row,cutoffs));
+ assert.equal(groups.length,124);
+ assert.equal(groups.filter(group=>group==='both').length,21);
+ for(const row of result.rows)assert.equal(schoolingGroup(row,cutoffs)==='both',row.qualifies);
+ assert.deepEqual([[4,10],[4,11],[5,10],[5,11]].map(([x,y])=>schoolingGroup({x,y},cutoffs)),
+   ['neither','schooling','spending','both']);
 });

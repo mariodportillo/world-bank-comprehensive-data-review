@@ -21,7 +21,7 @@ npm run dev
 
 Open http://127.0.0.1:4173. Switch to **Original notebook comparison**: the youth top five, adult bottom ten, original correlations and all 35 threshold matches. Switch to **World Bank API** to change all three story charts and accompanying findings together.
 
-Select countries in the scatterplot or top-five buttons, toggle the magnified/full literacy axis, reorder the adult-literacy bars by spending or literacy, or search/sort/filter the country-by-indicator heatmap. The two sliders use strict greater-than cutoffs. The notebook heatmap contains only the 35 original matches; reducing cutoffs cannot recover countries the original query omitted. Experiments in this view use rounded saved values.
+Select countries in the scatterplot or top-five buttons, toggle the magnified/full literacy axis, reorder the adult-literacy bars by spending or literacy, or select a spending and schooling cutoff group and inspect its countries. The two sliders use strict greater-than cutoffs. The notebook view contains only the 35 original matches; reducing cutoffs cannot recover countries the original query omitted. Experiments in this view use rounded saved values.
 
 The original general explorer remains at `web/explorer.html`, linked as **Indicator library**. It contains 12,537 definitions across EdStats, WDI, Gender Statistics, Education Policy, Human Capital Index and historical Global Partnership for Education. Those are full catalogs of selected databases, including contextual measures; they are not an exhaustive inventory of every World Bank product. That catalog was retrieved October 29, 2026 and can be refreshed per database in the browser.
 
@@ -114,7 +114,7 @@ npm run check
 npm test
 ```
 
-All 40 tests cover the API client, null/zero preservation, pagination, cancellation, timeouts, country/year joins, thresholds, optional context, correlation, coverage, URL settings, CSV provenance and saved data integrity, exact notebook rankings/correlations, complete 35-country retention, archive consistency, source switching, matrix filtering/sorting, geographic coverage, zero/missing map states, country-code joins and map navigation bounds. Browser checks are recorded in `VERIFICATION.md`.
+All 42 tests cover the API client, null/zero preservation, pagination, cancellation, timeouts, country/year joins, thresholds, optional context, correlation, coverage, URL settings, CSV provenance and saved data integrity, exact notebook rankings/correlations, complete 35-country retention, archive consistency, source switching, matrix filtering/sorting, geographic coverage, zero/missing map states, country-code joins and map navigation bounds. Browser checks are recorded in `VERIFICATION.md`.
 
 ## CS448B project direction
 
@@ -124,7 +124,7 @@ The [CS448B final-project brief](https://magrawala.github.io/cs448b-fa26/finalPr
 | --- | --- | --- |
 | Scatterplot | Compare the five youth-literacy leaders and the size of their differences | Magnified/full scale, country selection, and source comparison |
 | Ranked bar chart | Investigate the adult-literacy bottom ten and their spending | Reorder the fixed cohort by literacy/spending/name, select a country |
-| Country-by-indicator heatmap | Examine schooling, spending and literacy together | Cutoff experiments, match filtering, search, sorting and country drill-down |
+| Four cutoff groups | See where spending and lack of formal schooling coexist | Change either cutoff, select a group, and inspect a country’s measures and reporting years |
 | Geographic choropleth with small-economy locators | Locate patterns across countries and regions | Shared source/cutoffs, measure and region filters, country selection, zoom, pan and linked history |
 
 Every chart has a source label, exact-value evidence, explanatory prose and export support. Original results and the API comparison remain distinct because both vintage and method differ. The evidence archive supports reproducibility and scope checks. Broad World Bank education data is well studied; the article’s topic/angle still needs a related-work and novelty review. Course deliverables outside this website include the design-review presentation, the voiceover demo video (up to two minutes) and submission through Canvas; none has been submitted or represented as complete here.

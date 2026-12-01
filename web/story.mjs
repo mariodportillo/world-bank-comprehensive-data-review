@@ -1,4 +1,4 @@
-import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs';
+import {readStoryOptions,storyResult,matrixRows,schoolingGroup,savedRowsCSV} from './notebook-model.mjs?v=schooling-groups';
 import {createCountryMap} from './country-map.mjs?v=article-only';
 
 const $=id=>document.getElementById(id);
@@ -14,17 +14,19 @@ export function createStory({getData,notebook,world}) {
   let options=readStoryOptions(location.search);
   const selected={youth:'UZB',adult:'SOM',noSchool:'YEM'};
   const results={};
+  const groupButtons=[...document.querySelectorAll('[data-schooling-group]')];
+  let activeGroup='both';
+  const groupTitles={both:'Above both cutoffs',schooling:'Above schooling cutoff only',spending:'Above spending cutoff only',neither:'At or below both cutoffs'};
   function persist(){
     const url=new URL(location.href);
     for(const [key,value] of Object.entries({basis:options.basis,storySpending:options.spending,storySchooling:options.noSchool,storySort:options.sort}))url.searchParams.set(key,value);
     history.replaceState(null,'',url);
   }
-  function pointLabel(r,q){return `${r.name} · Spending ${f(r.x)}% GDP · ${label[q]} ${f(r.y)}%${q==='noSchool'?` · Adult literacy ${f(r.adult)}% · ${r.qualifies?'Above both cutoffs':'Below current cutoffs'}`:''} · ${options.basis==='notebook'?'Saved notebook averages; reporting years unavailable':`Matched years: ${r.years.join(', ')}`}`;}
+  function pointLabel(r,q){return `${r.name} · Spending ${f(r.x)}% GDP · ${label[q]} ${f(r.y)}%${q==='noSchool'?` · Adult literacy ${r.adult==null?'not reported':`${f(r.adult)}%`}`:''} · ${options.basis==='notebook'?'Saved notebook averages; reporting years unavailable':`Matched years: ${r.years.join(', ')}`}`;}
   function render(){
     const data=getData(),archived=options.basis==='notebook';
     document.querySelectorAll('[data-basis]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.basis===options.basis)));
     $('story-youth-chart-title').textContent=archived?'How the five leaders compare':'Youth literacy & spending across countries';
-    $('story-noSchool-chart-title').textContent=archived?'The 35-country finding, measure by measure':'Schooling, literacy & spending in the API';
     const youth=storyResult(data,notebook,'youth',options),adult=storyResult(data,notebook,'adult',options);
     for(const q of ['youth','adult','noSchool']){
       const result=q==='youth'?youth:q==='adult'?adult:storyResult(data,notebook,q,options);
@@ -34,7 +36,7 @@ export function createStory({getData,notebook,world}) {
       $(`story-${q}-readout`).textContent=r?pointLabel(r,q):'No observations in this view.';
       const evidencePanel=$(`story-${q}-evidence`);
       if(evidencePanel)evidencePanel.innerHTML=evidence(q,result);
-      $(`story-${q}-scope`).textContent=archived?`Original notebook · ${result.rows.length} saved country rows${q==='noSchool'?' · Threshold experiments use the saved rounded averages':''}`:`API extract · ${result.rows.length} countries with matched observations · 2000–2025`;
+      $(`story-${q}-scope`).textContent=archived?`Original notebook · ${result.rows.length} saved country rows${q==='noSchool'?' · Threshold experiments use the saved rounded averages':''}`:`API extract · ${result.rows.length} countries with matched observations · ${q==='noSchool'?`Historical schooling data through ${data.metrics.noSchool.lastYear}`:'2000–2025'}`;
     }
     const top=youth.featured[0],low=adult.featured[0];
     $('story-youth-finding').textContent=archived?`Uzbekistan leads the notebook’s top five at 99.98% youth literacy and 5.95% of GDP spent on education. These five countries average ${f(avg(youth.rows),3)}% of GDP in spending.`:`Among ${youth.rows.length} eligible countries, the five highest youth-literacy averages span spending of ${f(Math.min(...youth.featured.map(r=>r.x)))}–${f(Math.max(...youth.featured.map(r=>r.x)))}% of GDP. ${youth.featured.filter(r=>r.n===1).length} of those five have just one matched year.`;
@@ -52,7 +54,7 @@ export function createStory({getData,notebook,world}) {
       ? 'Select one of the five countries in the original notebook’s youth-literacy ranking.'
       : 'These shortcuts show the five highest youth-literacy averages. Exact ties are listed alphabetically. Select any dot to inspect another country.';
     $('story-youth-countries').innerHTML=youth.featured.map(r=>`<button type="button" data-story-country="${r.id}" data-story-question="youth" aria-pressed="${r.id===selected.youth}">${esc(r.name)}</button>`).join('');
-    renderScatter(youth);renderBars(adult);renderMatrix(schooling);countryMap?.render();
+    renderScatter(youth);renderBars(adult);renderSchooling(schooling);countryMap?.render();
   }
   function evidence(q,result){
     return `<table><caption class="sr-only">${options.basis==='notebook'?'Original notebook':'API comparison'} ${label[q]} result</caption><thead><tr><th scope="col">Country</th><th scope="col">Spending<br><small>% GDP</small></th><th scope="col">${label[q]}<br><small>%</small></th>${q==='noSchool'?'<th scope="col">Adult literacy<br><small>% ages 15+</small></th>':''}</tr></thead><tbody>${(q==='noSchool'?result.rows:options.basis==='notebook'?result.rows:result.featured).map(r=>`<tr><td>${esc(r.name)}<small>${r.id}</small></td><td>${f(r.x)}</td><td>${f(r.y)}</td>${q==='noSchool'?`<td>${f(r.adult)}</td>`:''}</tr>`).join('')}</tbody></table>`;
@@ -85,19 +87,41 @@ export function createStory({getData,notebook,world}) {
     rows.forEach((r,i)=>{const y=T+i*30,active=r.id===selected.adult,maxName=W<450?17:W<800?23:32,name=r.name.length>maxName?r.name.slice(0,maxName-1)+'…':r.name;svg+=`<g class="story-bar" data-story-country="${r.id}" data-story-question="adult" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'adult'))}"><title>${esc(pointLabel(r,'adult'))}</title><rect x="0" y="${y-4}" width="${W}" height="29" fill="${active?'#e6f6fc':'transparent'}"/><rect x="${L}" y="${y+2}" width="${r.y/100*pw}" height="13" fill="${active?'#002244':'#0076a3'}"/>${text(L-8,y+13,name,'text-anchor="end" pointer-events="none"')}${text(L+r.y/100*pw+5,y+13,f(r.y,1),'pointer-events="none"')}${text(W-7,y+13,f(r.x),'text-anchor="end" pointer-events="none"')}</g>`;});
     target.innerHTML=svg+'</svg>';
   }
-  function renderMatrix(result){
-    const rows=matrixRows(result,{sort:options.sort,search:$('matrix-search').value,onlyMatches:$('matrix-matches').checked});
-    const max=Math.max(12,Math.ceil(Math.max(...result.rows.map(r=>r.x))/2)*2);
-    const heat=(value,domain)=>value===null?'#e6eaee':`rgba(0,159,218,${.08+.4*Math.min(1,value/domain)})`;
-    $('matrix-count').textContent=`${rows.length} shown · ${result.featured.length} above both cutoffs · ${result.rows.length} ${options.basis==='notebook'?'saved matches in the original result':'eligible API countries'}`;
-    $('matrix-sort').value=options.sort;
-    $('story-noSchool-chart').innerHTML=`<div class="matrix-scroll" tabindex="0" role="region" aria-label="Country-by-indicator heatmap, scroll to inspect all countries"><table class="heatmap"><caption class="sr-only">Education spending, no schooling and adult literacy for ${rows.length} countries. Values are percentages; each column has its own color scale.</caption><thead><tr><th scope="col">Country</th><th scope="col">Spending<br><small>% GDP</small></th><th scope="col">No school<br><small>% ages 15+</small></th><th scope="col">Adult literacy<br><small>% ages 15+</small></th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr class="${r.id===selected.noSchool?'selected':''}"><td><button type="button" data-story-country="${r.id}" data-story-question="noSchool" aria-pressed="${r.id===selected.noSchool}">${esc(r.name)}</button><small>${r.id}${r.qualifies?'':' · Below cutoff'}</small></td><td style="background:${heat(r.x,max)}">${f(r.x)}</td><td style="background:${heat(r.y,100)}">${f(r.y)}</td><td style="background:${heat(r.adult,100)}">${f(r.adult)}</td></tr>`).join(''):'<tr><td colspan="4">No countries match these cutoffs and search. Show all rows or change a cutoff.</td></tr>'}</tbody></table></div>`;
-    $('matrix-legend').textContent=`Light → dark = lower → higher within each column. Scales: spending 0–${max}% GDP; no schooling 0–100%; adult literacy 0–100%. Values are printed in every cell. ${options.basis==='notebook'?'Only the notebook’s 35 original matches are available.':'Missing adult-literacy context is shown as —.'}`;
+  function renderSchooling(result){
+    const groups={both:[],schooling:[],spending:[],neither:[]};
+    for(const row of matrixRows(result,{sort:options.sort,onlyMatches:false})){
+      groups[schoolingGroup(row,options)].push(row);
+    }
+    for(const button of groupButtons){
+      const group=button.dataset.schoolingGroup;
+      const count=groups[group].length;
+      const share=result.rows.length?count/result.rows.length*100:0;
+      const aboveSpending=group==='both'||group==='spending';
+      const aboveSchooling=group==='both'||group==='schooling';
+      button.setAttribute('aria-pressed',String(activeGroup===group));
+      button.innerHTML=`<span class="schooling-group-title">${groupTitles[group]}</span>
+        <span class="schooling-group-count"><strong>${count}</strong> <span>${count===1?'country':'countries'}</span></span>
+        <span class="schooling-group-track" aria-hidden="true"><span style="width:${share}%"></span></span>
+        <span class="schooling-group-rule">Spending ${aboveSpending?'&gt;':'≤'} ${options.spending}% of GDP<br>No schooling ${aboveSchooling?'&gt;':'≤'} ${options.noSchool}%</span>`;
+    }
+    const rows=groups[activeGroup];
+    const matched=rows.find(row=>row.id===selected.noSchool);
+    const picker=$('schooling-country');
+    picker.disabled=!rows.length;
+    picker.innerHTML=`<option value="">${rows.length?'Choose a country…':'No countries in this group'}</option>`+
+      rows.map(row=>`<option value="${row.id}">${esc(row.name)}</option>`).join('');
+    picker.value=matched?.id??'';
+    $('schooling-group-status').textContent=`${groups.both.length} of ${result.rows.length} ${options.basis==='notebook'?'saved notebook countries':'eligible API countries'} exceed both cutoffs. Select a group to see its countries.`;
+    $('story-noSchool-readout').textContent=matched?pointLabel(matched,'noSchool'):
+      rows.length?'Choose a country in this group to see its figures and reporting years.':'Move either cutoff or select another group.';
   }
   function select(q,id,keyboard=false){
-    const matrixScroll=$('story-noSchool-chart').querySelector('.matrix-scroll')?.scrollTop??0;
-    selected[q]=id;countryMap?.selectChapter(q,id);render();
-    const matrix=$('story-noSchool-chart').querySelector('.matrix-scroll');if(matrix)matrix.scrollTop=matrixScroll;
+    selected[q]=id;
+    if(q==='noSchool'){
+      const row=results.noSchool.rows.find(row=>row.id===id);
+      if(row)activeGroup=schoolingGroup(row,options);
+    }
+    countryMap?.selectChapter(q,id);render();
     if(keyboard)document.querySelector(`[data-story-question="${q}"][data-story-country="${id}"]`)?.focus({preventScroll:true});
   }
   document.querySelectorAll('[data-basis]').forEach(button=>button.addEventListener('click',()=>{if(options.basis===button.dataset.basis)return;options.basis=button.dataset.basis;$('youth-full-scale').checked=options.basis==='api';persist();render();}));
@@ -106,12 +130,29 @@ export function createStory({getData,notebook,world}) {
     chapter.addEventListener('click',choose);chapter.addEventListener('keydown',choose);
   });
   for(const id of ['story-spending','story-schooling'])$(id).addEventListener('input',()=>{options.spending=Number($('story-spending').value);options.noSchool=Number($('story-schooling').value);persist();render();});
-  $('matrix-sort').addEventListener('change',()=>{options.sort=$('matrix-sort').value;persist();renderMatrix(results.noSchool);});
-  $('matrix-search').addEventListener('input',()=>renderMatrix(results.noSchool));$('matrix-matches').addEventListener('change',()=>renderMatrix(results.noSchool));
+  for(const button of groupButtons){
+    button.addEventListener('click',()=>{
+      activeGroup=button.dataset.schoolingGroup;
+      renderSchooling(results.noSchool);
+    });
+  }
+  $('schooling-country').addEventListener('change',event=>{
+    if(event.target.value)select('noSchool',event.target.value);
+    else{
+      selected.noSchool=null;
+      renderSchooling(results.noSchool);
+    }
+  });
   $('adult-sort').addEventListener('change',()=>renderBars(results.adult));$('youth-full-scale').addEventListener('change',()=>renderScatter(results.youth));
   document.querySelectorAll('[data-story-csv]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.storyCsv,result=results[q];if(options.basis==='notebook'){const rows=notebook.tables[q],columns=Object.keys(rows[0]);download(`notebook-${q}-original.csv`,savedRowsCSV(columns,rows.map(r=>columns.map(c=>r[c]))));}else{const rows=q==='noSchool'?result.rows:result.featured;download(`api-${q}-story.csv`,savedRowsCSV(['country','iso3','spending_pct_GDP','outcome_pct','matched_years','adult_literacy_context','adult_context_years','retrieved_at'],rows.map(r=>[r.name,r.id,r.x,r.y,r.years.join(';'),r.adult,r.adultYears.join(';'),getData().retrievedAt])));}}));
   countryMap=createCountryMap({world,getData,getOptions:()=>options,notebook,onSelect:(q,id)=>select(q,id),onThresholds:(spending,noSchool)=>{options.spending=spending;options.noSchool=noSchool;persist();render();}});
-  if(countryMap.initial.country)selected[countryMap.initial.question]=countryMap.initial.country;
+  if(countryMap.initial.country){
+    selected[countryMap.initial.question]=countryMap.initial.country;
+    if(countryMap.initial.question==='noSchool'){
+      const row=storyResult(getData(),notebook,'noSchool',options).rows.find(row=>row.id===countryMap.initial.country);
+      if(row)activeGroup=schoolingGroup(row,options);
+    }
+  }
   $('youth-full-scale').checked=options.basis==='api';
   return {render,restore(){options=readStoryOptions(location.search);const mapState=countryMap.restore();if(mapState.country)selected[mapState.question]=mapState.country;$('youth-full-scale').checked=options.basis==='api';render();}};
 }
