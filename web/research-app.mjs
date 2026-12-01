@@ -1,9 +1,10 @@
-import {QUESTIONS, DEFAULTS, readState, compare, indexMetric, analyticalCSV} from './analysis.mjs';
+import {QUESTIONS, readState, compare, indexMetric, analyticalCSV} from './analysis.mjs';
 import {createWorldBankClient} from './world-bank.mjs';
 import {createStory} from './story.mjs?v=map-pinch';
 import {createArchive} from './notebook-archive.mjs';
 
 const $=id=>document.getElementById(id);
+const isArticle=Boolean($('research'));
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(value,digits=2)=>value===null||value===undefined?'—':Number(value).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const date=value=>new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -132,17 +133,19 @@ function historicalTable(){
 }
 async function refresh(){
   if(controller)return;
-  $('map-refresh').disabled=true;
-  $('map-live-status').textContent='Contacting the World Bank API. Showing the available data while it loads.';
-  controller=new AbortController();$('refresh').disabled=true;$('cancel').hidden=false;$('error').hidden=true;
-  $('data-status').textContent='Refreshing all four series for 1990–2025… Current data remains visible.';
+  const refreshButton=$(isArticle?'map-refresh':'refresh');
+  const statusLine=$(isArticle?'map-live-status':'data-status');
+  refreshButton.disabled=true;
+  statusLine.textContent='Contacting the World Bank API. Showing the available data while it loads.';
+  controller=new AbortController();
+  if(!isArticle){$('cancel').hidden=false;$('error').hidden=true;}
   try{
     client.clearCache();
     const next=structuredClone(data),requests=[];
     // Two source-specific requests; sequential to keep upstream load bounded.
     for(const source of ['2','12']){
       const metrics=Object.entries(data.metrics).filter(([,m])=>m.sourceId===source);
-      $('data-status').textContent=`Refreshing ${source==='2'?'WDI literacy and spending':'historical EdStats attainment'}… Current data remains visible.`;
+      statusLine.textContent=`Refreshing ${source==='2'?'WDI literacy and spending':'historical EdStats attainment'}… Current data remains visible.`;
       const pulled=await client.observations({source,indicators:metrics.map(([,m])=>m.code),date:'1990:2025'},{signal:controller.signal});
       requests.push(...pulled.requests);
       const countries=new Set(data.countries.map(c=>c.id));
@@ -154,31 +157,69 @@ async function refresh(){
       }
     }
     controller.signal.throwIfAborted();next.metadataRetrievedAt=metadataDate;next.retrievedAt=new Date().toISOString();next.requests=requests;next.sessionLive=true;
-    data=next;live=true;render(false);renderStory();renderMetadata();status();
-    $('map-live-status').textContent='World Bank data refreshed in this session.';
+    data=next;live=true;
+    if(isArticle){
+      renderStory();
+      statusLine.textContent='World Bank data refreshed in this session.';
+    }else{
+      render(false);renderMetadata();status();
+    }
   }catch(error){
-    status();$('error').hidden=false;$('error').textContent=controller.signal.aborted?'Refresh canceled. The previous extract remains visible.':`Could not complete the API refresh. The previous extract remains visible. ${error.message}`;
-    $('map-live-status').textContent=controller.signal.aborted?'Refresh canceled. Showing the previous API data.':'Live refresh failed. Showing the previous API data. Try refreshing again.';
-  }finally{$('map-refresh').disabled=false;$('refresh').disabled=false;$('cancel').hidden=true;controller=null;}
+    const message=controller.signal.aborted?'Refresh canceled. Showing the previous API data.':'Live refresh failed. Showing the previous API data. Try refreshing again.';
+    if(isArticle)statusLine.textContent=message;
+    else{status();$('error').hidden=false;$('error').textContent=message;}
+  }finally{
+    refreshButton.disabled=false;
+    if(!isArticle)$('cancel').hidden=true;
+    controller=null;
+  }
 }
 function renderStory(){story?.render();}
-function openComparison(question,country,options,follow){
-  state={...state,question,country:country??state.country};
-  $('deep-dive').open=true;$('country-search').value='';$('show-all').checked=false;render();
-  (follow?document.querySelector('.country-panel'):$('comparison')).scrollIntoView({behavior:'smooth',block:'start'});
+function openComparison(question,country,_options,follow){
+  const params=new URLSearchParams(location.search);
+  params.set('question',question);
+  if(country)params.set('country',country);
+  location.assign(`./comparison.html?${params}#${follow?'country-history':'comparison'}`);
+}
+async function loadJSON(name){
+  const response=await fetch(`./data/${name}`);
+  if(!response.ok)throw new Error(`${name}: HTTP ${response.status}`);
+  return response.json();
+}
+async function initArticle(){
+  if(location.hash==='#comparison'||location.hash.includes('=')){
+    location.replace(`./comparison.html${location.search}${location.hash}`);
+    return;
+  }
+  const [apiPayload,notebookPayload,world]=await Promise.all(['research.json','notebook-findings.json','world-map.json'].map(loadJSON));
+  data=apiPayload;
+  metadataDate=data.metadataRetrievedAt??data.retrievedAt;
+  story=createStory({getData:()=>data,notebook:notebookPayload,onInspect:openComparison,world});
+  renderStory();
+  $('map-refresh').addEventListener('click',()=>{
+    document.querySelector('.map-basis [data-basis="api"]').click();
+    refresh();
+  });
+  document.querySelectorAll('[data-basis="api"]').forEach(button=>button.addEventListener('click',()=>{if(!live)refresh();}));
+  window.addEventListener('popstate',()=>story.restore());
+  let resizeTimer;
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderStory,150);});
+  if(new URLSearchParams(location.search).get('basis')!=='notebook')refresh();
 }
 async function init(){
   try{
-    const [apiPayload,notebookPayload,archive,world]=await Promise.all(['research.json','notebook-findings.json','notebook-archive.json','world-map.json'].map(async name=>{const response=await fetch(`./data/${name}`);if(!response.ok)throw new Error(`${name}: HTTP ${response.status}`);return response.json();}));
+    if(isArticle){await initArticle();return;}
+    const [apiPayload,notebookPayload,archive]=await Promise.all(['research.json','notebook-findings.json','notebook-archive.json'].map(loadJSON));
     data=apiPayload;notebook=notebookPayload;metadataDate=data.metadataRetrievedAt??data.retrievedAt;state=readState(location.search||location.hash,data);
-    story=createStory({getData:()=>data,notebook,onInspect:openComparison,world});createArchive(archive);
+    $('article-link').href=`./${location.search}`;
+    createArchive(archive);
     $('notebook-provenance').textContent=notebook.provenance;historicalTable();$('notebook-question').addEventListener('change',historicalTable);
     const regions=[...new Map(data.countries.map(c=>[c.regionId,c.region.trim()])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
     $('region').insertAdjacentHTML('beforeend',regions.map(([id,name])=>`<option value="${escape(id)}">${escape(name)}</option>`).join(''));
     $('country-select').innerHTML=[...data.countries].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${escape(c.id)}">${escape(c.name)}</option>`).join('');
     $('supporting-links').innerHTML=[['12','BAR.NOED.25UP.ZS','No education, ages 25+'],['12','BAR.POP.1519','Population, ages 15–19 (thousands)'],['12','BAR.POP.2024','Population, ages 20–24 (thousands)'],['2','SH.DYN.MORT','Under-5 mortality (per 1,000 live births)'],['2','SH.DYN.1014','Probability of dying, ages 10–14 (per 1,000)'],['2','SH.DYN.2024','Probability of dying, ages 20–24 (per 1,000)']].map(([sourceId,code,label])=>`<a href="${escape(explorerLink({sourceId,code}))}">${escape(label)} ↗<code>${escape(code)}</code></a>`).join('');
     if(location.hash==='#comparison'||location.search.includes('question=')||location.hash.includes('='))$('deep-dive').open=true;
-    render(false);renderStory();renderMetadata();status();
+    render(false);renderMetadata();status();
     $('controls').addEventListener('submit',event=>{event.preventDefault();const next={...state};for(const key of ['mode','start','end','year','minYears','region','spending','noSchool'])next[key]=['mode','region'].includes(key)?$(key).value:Number($(key).value);if(next.start>next.end){$('error').textContent='First year must be no later than last year.';$('error').hidden=false;return;}state=next;$('error').hidden=true;render();});
     $('mode').addEventListener('change',()=>{const single=$('mode').value==='year';$('range-fields').hidden=single;$('minimum-field').hidden=single;$('year-field').hidden=!single;$('start').disabled=$('end').disabled=$('minYears').disabled=single;$('year').disabled=!single;});
     document.querySelectorAll('[data-question]').forEach(button=>button.addEventListener('click',()=>{state.question=button.dataset.question;$('country-search').value='';$('show-all').checked=false;render();}));
@@ -188,20 +229,18 @@ async function init(){
     $('rankings').addEventListener('click',e=>{const button=e.target.closest('button[data-country]');if(button)selectCountry(button.dataset.country);});
     $('country-select').addEventListener('change',()=>selectCountry($('country-select').value));
     $('country-search').addEventListener('input',renderRankings);$('show-all').addEventListener('change',renderRankings);$('trend-metric').addEventListener('change',renderTrend);
-    $('map-refresh').addEventListener('click',()=>{
-      document.querySelector('.map-basis [data-basis="api"]').click();
-      refresh();
-    });
-    document.querySelectorAll('[data-basis="api"]').forEach(button=>button.addEventListener('click',()=>{if(!live)refresh();}));
-    if(new URLSearchParams(location.search).get('basis')!=='notebook')refresh();
     $('refresh').addEventListener('click',refresh);$('cancel').addEventListener('click',()=>controller?.abort(new DOMException('User canceled','AbortError')));
     $('export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([analyticalCSV(result,state,data)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`world-bank-${state.question}-${result.start}-${result.end}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
     window.addEventListener('hashchange',()=>{if(location.hash.includes('=')){state=readState(location.hash,data);$('deep-dive').open=true;render(false);}});
-    window.addEventListener('popstate',()=>{state=readState(location.search||location.hash,data);story?.restore();render(false);});
+    window.addEventListener('popstate',()=>{state=readState(location.search||location.hash,data);render(false);});
     $('deep-dive').addEventListener('toggle',()=>{if($('deep-dive').open){renderScatter();renderTrend();}});
-    let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{renderStory();if($('deep-dive').open){renderScatter();renderTrend();}},150);});
+    let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if($('deep-dive').open){renderScatter();renderTrend();}},150);});
 
-    if (location.hash === '#comparison') $('comparison').scrollIntoView({behavior:'instant', block:'start'});
-  }catch(error){$('deep-dive').open=true;$('story-data-status').textContent='The saved extract could not be loaded. Reload the page or use the indicator library.';$('error').hidden=false;$('error').textContent=`Could not initialize the research view: ${error.message}`;$('dashboard').setAttribute('aria-busy','false');}
+    const section=location.hash==='#country-history'?$('country-history'):location.hash==='#comparison'?$('comparison'):null;
+    section?.scrollIntoView({behavior:'instant',block:'start'});
+    refresh();
+  }catch(error){
+    if(isArticle){$('map-live-status').textContent='The saved extract could not be loaded. Reload the page to try again.';return;}
+    $('deep-dive').open=true;$('error').hidden=false;$('error').textContent=`Could not initialize the research view: ${error.message}`;$('dashboard').setAttribute('aria-busy','false');}
 }
 init();
