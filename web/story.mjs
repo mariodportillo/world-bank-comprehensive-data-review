@@ -50,7 +50,7 @@ export function createStory({getData,notebook,world}) {
     $('story-noSchool-caution').textContent=archived?'The 35 rows are the original filtered result, not all countries. Lowering cutoffs cannot reveal countries excluded by the original SQL. Experiments use rounded saved values; the full original result remains available below.':'The API’s Barro-Lee no-schooling series ends in 2010. This is a historical attainment comparison, not a description of today’s schooling.';
     $('story-youth-shortcuts').textContent=archived
       ? 'Select one of the five countries in the original notebook’s youth-literacy ranking.'
-      : 'These shortcuts show the five highest youth-literacy averages. Exact ties are listed alphabetically. Select any dot to inspect another country.';
+      : 'These shortcuts show the five highest youth-literacy averages. Exact ties are listed alphabetically. Select any visible dot to inspect another country.';
     $('story-youth-countries').innerHTML=youth.featured.map(r=>`<button type="button" data-story-country="${r.id}" data-story-question="youth" aria-pressed="${r.id===selected.youth}">${esc(r.name)}</button>`).join('');
     renderScatter(youth);renderBars(adult);renderSchooling(schooling);countryMap?.render();
   }
@@ -61,18 +61,21 @@ export function createStory({getData,notebook,world}) {
     const target=$('story-youth-chart');
     const W=Math.max(360,target.clientWidth||600), H=Math.max(340,Math.min(470,W*.35));
     const L=53,R=24,T=30,B=49,pw=W-L-R,ph=H-T-B;
-    const full=$('youth-full-scale').checked,rows=result.rows,notebookMode=options.basis==='notebook';
-    const min=full?0:notebookMode?99.8:Math.floor(Math.min(...rows.map(r=>r.y))/10)*10;
+    const scale=$('youth-scale').value,rows=result.rows,notebookMode=options.basis==='notebook';
+    const sampleMin=notebookMode?99.8:Math.min(90,Math.floor(Math.min(...rows.map(r=>r.y))/10)*10);
+    const min={full:0,sample:sampleMin,top:95}[scale];
+    const visible=rows.filter(row=>row.y>=min && row.y<=100);
+    const divisions=scale==='top'?5:4;
     const xmax=Math.max(8,Math.ceil(Math.max(...rows.map(r=>r.x))/2)*2),x=v=>L+v/xmax*pw,y=v=>T+ph-(v-min)/(100-min)*ph;
     const featured=new Set(result.featured.map(r=>r.id));
-    let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Youth literacy versus education spending. ${rows.length} countries. Literacy axis ${min} to 100 percent. Select a country with Enter or Space.">`;
-    for(let i=0;i<=4;i++){const n=min+(100-min)*i/4;svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#d6e1e7"/>`+text(L-10,y(n)+3,f(n,min>99?2:0),'text-anchor="end"');}
+    let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Youth literacy versus education spending. ${visible.length} of ${rows.length} countries visible. Literacy axis ${min} to 100 percent. Select a country with Enter or Space.">`;
+    for(let i=0;i<=divisions;i++){const n=min+(100-min)*i/divisions;svg+=`<line x1="${L}" y1="${y(n)}" x2="${W-R}" y2="${y(n)}" stroke="#d6e1e7"/>`+text(L-10,y(n)+3,f(n,min>99?2:0),'text-anchor="end"');}
     for(let i=0;i<=4;i++)svg+=text(x(xmax*i/4),H-B+21,f(xmax*i/4,1),'text-anchor="middle"');
     svg+=text(L,13,`Youth literacy (%)${min>0?' · magnified axis':''}`)+text(L+pw/2,H-5,'Education spending (% of GDP)','text-anchor="middle"');
     const fit=leastSquares(rows);
     const legend=$('youth-fit');
     legend.textContent=fit
-      ? `Least-squares line · Pearson r = ${fit.r===null?'undefined':f(fit.r,4)} · ${rows.length} ${notebookMode?'saved leaders':'countries'}`
+      ? `${visible.length} of ${rows.length} countries visible · Least-squares line and Pearson r (${fit.r===null?'undefined':f(fit.r,4)}) use all ${rows.length} ${notebookMode?'saved leaders':'countries'}.`
       : 'A trend line requires at least two distinct spending values.';
     legend.classList.toggle('has-fit',Boolean(fit));
     if(fit){
@@ -81,10 +84,10 @@ export function createStory({getData,notebook,world}) {
       svg+=`<defs><clipPath id="youth-fit-bounds"><rect x="${L}" y="${T}" width="${pw}" height="${ph}"/></clipPath></defs>
         <line x1="${x(left)}" x2="${x(right)}" y1="${y(fit.intercept+fit.slope*left)}" y2="${y(fit.intercept+fit.slope*right)}" stroke="#002244" stroke-width="2.5" stroke-dasharray="8 4" clip-path="url(#youth-fit-bounds)" pointer-events="none"/> `;
     }
-    for(const r of [...rows].sort((a,b)=>Number(a.id===selected.youth)-Number(b.id===selected.youth))){const active=r.id===selected.youth;svg+=`<circle class="chart-point" cx="${x(r.x)}" cy="${y(r.y)}" r="${active?7:notebookMode?6:4}" fill="${featured.has(r.id)?'#0076a3':'#00638b'}" fill-opacity="${featured.has(r.id)?1:.5}" stroke="${active?'#002244':'#ffffff'}" stroke-width="${active?2:.7}" data-story-country="${r.id}" data-story-question="youth" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'youth'))}"><title>${esc(pointLabel(r,'youth'))}</title></circle>`;
+    for(const r of visible.sort((a,b)=>Number(a.id===selected.youth)-Number(b.id===selected.youth))){const active=r.id===selected.youth;svg+=`<circle class="chart-point" cx="${x(r.x)}" cy="${y(r.y)}" r="${active?7:notebookMode?6:4}" fill="${featured.has(r.id)?'#0076a3':'#00638b'}" fill-opacity="${featured.has(r.id)?1:.5}" stroke="${active?'#002244':'#ffffff'}" stroke-width="${active?2:.7}" data-story-country="${r.id}" data-story-question="youth" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'youth'))}"><title>${esc(pointLabel(r,'youth'))}</title></circle>`;
       if(notebookMode||active)svg+=text(Math.max(L+16,Math.min(W-R-16,x(r.x))),Math.max(T+13,y(r.y)-13),r.id,'text-anchor="middle" pointer-events="none"');}
     target.innerHTML=svg+'</svg>';
-    $('youth-axis-note').textContent=`Literacy axis: ${f(min,min>99?1:0)}–100%. ${notebookMode?'Five ranked results are plotted; the original correlation covered 192 country-code groups.':'All eligible country averages are plotted.'}`;
+    $('youth-axis-note').textContent=`Literacy axis: ${f(min,min>99?1:0)}–100%. ${notebookMode?'Five ranked results are plotted; the original correlation covered 192 country-code groups.':'Each dot represents one country’s average over matched reporting years.'}`;
   }
   function renderBars(result){
     const target=$('story-adult-chart'),W=Math.max(360,target.clientWidth||600);
@@ -115,20 +118,20 @@ export function createStory({getData,notebook,world}) {
     countryMap?.selectChapter(q,id);render();
     if(keyboard)document.querySelector(`[data-story-question="${q}"][data-story-country="${id}"]`)?.focus({preventScroll:true});
   }
-  document.querySelectorAll('[data-basis]').forEach(button=>button.addEventListener('click',()=>{if(options.basis===button.dataset.basis)return;options.basis=button.dataset.basis;$('youth-full-scale').checked=options.basis==='api';persist();render();}));
+  document.querySelectorAll('[data-basis]').forEach(button=>button.addEventListener('click',()=>{if(options.basis===button.dataset.basis)return;options.basis=button.dataset.basis;$('youth-scale').value=options.basis==='api'?'full':'sample';persist();render();}));
   document.querySelectorAll('.story-chapter').forEach(chapter=>{
     const choose=e=>{const point=e.target.closest('[data-story-country]');if(!point)return;if(e.type==='keydown'&&(!['Enter',' '].includes(e.key)||point.tagName==='BUTTON'))return;e.preventDefault();select(point.dataset.storyQuestion,point.dataset.storyCountry,e.type==='keydown'||point.tagName==='BUTTON');};
     chapter.addEventListener('click',choose);chapter.addEventListener('keydown',choose);
   });
   for(const id of ['story-spending','story-schooling'])$(id).addEventListener('input',()=>{options.spending=Number($('story-spending').value);options.noSchool=Number($('story-schooling').value);persist();render();});
   $('schooling-region').addEventListener('change',()=>renderSchooling(results.noSchool));
-  $('adult-sort').addEventListener('change',()=>renderBars(results.adult));$('youth-full-scale').addEventListener('change',()=>renderScatter(results.youth));
+  $('adult-sort').addEventListener('change',()=>renderBars(results.adult));$('youth-scale').addEventListener('change',()=>renderScatter(results.youth));
   document.querySelectorAll('[data-story-csv]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.storyCsv,result=results[q];if(options.basis==='notebook'){const rows=notebook.tables[q],columns=Object.keys(rows[0]);download(`notebook-${q}-original.csv`,savedRowsCSV(columns,rows.map(r=>columns.map(c=>r[c]))));}else{const rows=q==='noSchool'?result.rows:result.featured;download(`api-${q}-story.csv`,savedRowsCSV(['country','iso3','spending_pct_GDP','outcome_pct','matched_years','adult_literacy_context','adult_context_years','retrieved_at'],rows.map(r=>[r.name,r.id,r.x,r.y,r.years.join(';'),r.adult,r.adultYears.join(';'),getData().retrievedAt])));}}));
   countryMap=createCountryMap({world,getData,getOptions:()=>options,notebook,onSelect:(q,id)=>select(q,id),onThresholds:(spending,noSchool)=>{options.spending=spending;options.noSchool=noSchool;persist();render();}});
   if(countryMap.initial.country){
     selected[countryMap.initial.question]=countryMap.initial.country;
 
   }
-  $('youth-full-scale').checked=options.basis==='api';
-  return {render,restore(){options=readStoryOptions(location.search);const mapState=countryMap.restore();if(mapState.country)selected[mapState.question]=mapState.country;$('youth-full-scale').checked=options.basis==='api';render();}};
+  $('youth-scale').value=options.basis==='api'?'full':'sample';
+  return {render,restore(){options=readStoryOptions(location.search);const mapState=countryMap.restore();if(mapState.country)selected[mapState.question]=mapState.country;$('youth-scale').value=options.basis==='api'?'full':'sample';render();}};
 }
