@@ -313,3 +313,5 @@ main, footer {
 @media(max-width:600px){.rank-row,.rank-head{grid-template-columns:31% 1fr 15%;padding:.5rem .25rem;gap:.4rem;font-size:.8rem}.rank-name{gap:.2rem}.rank-tools select{margin:0}}
 
 #youth-fit.has-fit::before{content:"";display:inline-block;width:2.5rem;border-top:3px dashed #002244;margin-right:.6rem;vertical-align:middle}
+
+.map-country-card .country-values > :only-child { grid-column: 1 / -1; }

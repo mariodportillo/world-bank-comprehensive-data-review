@@ -117,7 +117,19 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
       return;
     }
     const scope=getOptions().basis==='notebook'?'Saved notebook averages. Reporting-year ranges were not saved.':`Matched reporting years: ${row.years.join(', ')}. Values average the same years for spending and the outcome.`;
-    $('map-country-detail').innerHTML=`<p class="eyebrow">Selected country / ${row.id}</p><h3>${esc(row.name)}</h3><p class="map-selection-region">${esc(row.region)}</p><p class="map-value-number">${row.value==null?'No value reported':`${f(row.value)}%`}</p><p class="map-value-label">${row.value==null?metricName():indicator().description}</p><div class="country-values"><div><span>${f(row.x)}%</span><small>${mapIndicators.spending.description}</small></div><div><span>${f(row.y)}%</span><small>${mapIndicators[state.question].description}</small></div></div>${state.question==='noSchool'?`<p class="chart-note">Adult literacy context: ${row.adult==null?'No value reported':`${f(row.adult)}%`}${getOptions().basis==='api'&&row.adultYears.length?` · ${row.adultYears.join(', ')}`:''}. ${row.qualifies?'Above both current cutoffs.':'Below at least one current cutoff.'}</p>`:''}<p class="chart-note">${esc(scope)}</p>${located.points.length?'<p class="chart-note">Circle position: World Bank capital coordinates. The country’s outline is absent at this map scale.</p>':''}${located.unlocated.length?'<p class="chart-note map-unlocated">No location available in this basemap. Country values remain available here.</p>':''}`;
+    const primary=metric()==='outcome'?state.question:metric();
+    const indicators=[['spending',row.x],[state.question,row.y]];
+    if(state.question==='noSchool')indicators.push(['adult',row.adult]);
+    const secondary=indicators.filter(([key])=>key!==primary).map(([key,value])=>
+      `<div><span>${value==null?'No value reported':f(value)+'%'}</span><small>${value==null?mapIndicators[key].name:mapIndicators[key].description}</small></div>`
+    ).join('');
+    let context='';
+    if(state.question==='noSchool'){
+      const years=getOptions().basis==='api' && row.adultYears.length
+        ? `Adult literacy reporting years: ${row.adultYears.join(', ')}. `:'';
+      context=`<p class="chart-note">${years}${row.qualifies?'Above both current cutoffs.':'Below at least one current cutoff.'}</p>`;
+    }
+    $('map-country-detail').innerHTML=`<p class="eyebrow">Selected country / ${row.id}</p><h3>${esc(row.name)}</h3><p class="map-selection-region">${esc(row.region)}</p><p class="map-value-number">${row.value==null?'No value reported':`${f(row.value)}%`}</p><p class="map-value-label">${row.value==null?metricName():indicator().description}</p><div class="country-values">${secondary}</div>${context}<p class="chart-note">${esc(scope)}</p>${located.points.length?'<p class="chart-note">Circle position: World Bank capital coordinates. The country’s outline is absent at this map scale.</p>':''}${located.unlocated.length?'<p class="chart-note map-unlocated">No location available in this basemap. Country values remain available here.</p>':''}`;
   }
   function updateView(){
     const svg=host.querySelector('svg');if(!svg)return;

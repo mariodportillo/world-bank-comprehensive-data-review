@@ -1,6 +1,6 @@
 import {leastSquares} from './analysis.mjs?v=youth-fit';
 import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs?v=schooling-groups';
-import {createCountryMap} from './country-map.mjs?v=article-only';
+import {createCountryMap} from './country-map.mjs?v=distinct-card-values';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,7 +41,6 @@ export function createStory({getData,notebook,world}) {
           <p class="map-value-number">${f(r.y)}%</p><p class="map-value-label">of people ages ${ages} could read and write</p>
           <div class="country-values">
             <div><span>${f(r.x)}%</span><small>of GDP went to government spending on education</small></div>
-            <div><span>${f(r.y)}%</span><small>${label[q]}, ages ${ages}</small></div>
           </div><p class="chart-note">${archived?'Saved notebook averages. Reporting years are unavailable.':'Matched reporting years · '+r.years.join(', ')}</p>`:'No observations in this view.';
       }
       const evidencePanel=$(`story-${q}-evidence`);
