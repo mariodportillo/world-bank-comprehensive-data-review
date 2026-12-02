@@ -1,6 +1,6 @@
 import {indexMetric} from './analysis.mjs';
 import {createWorldBankClient} from './world-bank.mjs';
-import {createStory} from './story.mjs?v=distinct-card-values';
+import {createStory} from './story.mjs?v=full-map-frame';
 
 const $=id=>document.getElementById(id);
 const client=createWorldBankClient({perPage:10000});

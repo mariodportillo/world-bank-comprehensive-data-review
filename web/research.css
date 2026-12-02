@@ -127,10 +127,7 @@ main, footer {
   .publication { margin-bottom: 14px; }
   .standfirst { max-width: 76ch; font-size: clamp(18px, 1.25vw, 22px); }
   .article-prose > p, .method-list p { max-width: 74ch; }
-  .country-map {
-    width: min(100%, clamp(760px, 102vh, 1400px));
-    margin-inline: auto;
-  }
+  .country-map svg { max-height: clamp(395.2px, 53.04vh, 728px); }
   .map-options, .analysis-grid, .country-panel, .notebook-section, .methods-section {
     grid-template-columns: minmax(0, 1fr);
   }

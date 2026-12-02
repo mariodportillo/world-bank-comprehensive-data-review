@@ -21,9 +21,16 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
     updatePopup();
     host.querySelector(`[data-map-country="${id}"]`)?.focus({preventScroll:true});
   });
+  // Expand the visible world around the camera center to fit the entire map frame.
+  function frameView(camera){
+    const unitsPerPixel=Math.max(camera[2]/host.clientWidth,camera[3]/host.clientHeight);
+    const width=host.clientWidth*unitsPerPixel,height=host.clientHeight*unitsPerPixel;
+    return [camera[0]+(camera[2]-width)/2,camera[1]+(camera[3]-height)/2,width,height];
+  }
   function updatePopup(){
     const row=rowsById.get(popupCountry),point=locations.get(popupCountry)?.point;
-    const x=point?(point[0]-view[0])/view[2]:-1,y=point?(point[1]-view[1])/view[3]:-1;
+    const [left,topEdge,width,height]=frameView(view);
+    const x=point?(point[0]-left)/width:-1,y=point?(point[1]-topEdge)/height:-1;
     popup.hidden=!row||x<0||x>1||y<0||y>1;
     if(popup.hidden)return;
     $('map-popup-name').textContent=row.name;
@@ -133,8 +140,9 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
   }
   function updateView(){
     const svg=host.querySelector('svg');if(!svg)return;
-    svg.setAttribute('viewBox',view.join(' '));
-    const zoom=1000/view[2],pixelScale=1000/Math.max(250,host.clientWidth);$('map-zoom').textContent=`${f(zoom,1)}×`;
+    const frame=frameView(view);
+    svg.setAttribute('viewBox',frame.join(' '));
+    const zoom=1000/view[2],pixelScale=frame[2]*zoom/host.clientWidth;$('map-zoom').textContent=`${f(zoom,1)}×`;
     document.querySelector('[data-map-action="zoom-in"]').disabled=zoom>=8;
     document.querySelector('[data-map-action="zoom-out"]').disabled=zoom<=1;
     for(const direction of ['north','south','east','west'])document.querySelector(`[data-map-action="${direction}"]`).disabled=zoom<=1;
@@ -172,14 +180,15 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if(!drag.moving&&Math.hypot(dx,dy)<5)return;
     if(!drag.moving){drag.moving=true;drag.svg.setPointerCapture(event.pointerId);drag.svg.classList.add('is-panning');}
-    const rect=drag.svg.getBoundingClientRect();view=clampMapView([drag.view[0]-dx/rect.width*drag.view[2],drag.view[1]-dy/rect.height*drag.view[3],drag.view[2]]);updateView();
+    const rect=drag.svg.getBoundingClientRect(),frame=frameView(drag.view);view=clampMapView([drag.view[0]-dx/rect.width*frame[2],drag.view[1]-dy/rect.height*frame[3],drag.view[2]]);updateView();
   });
   function endDrag(){if(!drag)return;suppressClick=drag.moving;drag.svg.classList.remove('is-panning');if(drag.svg.hasPointerCapture(drag.pointer))drag.svg.releasePointerCapture(drag.pointer);drag=null;}
   host.addEventListener('pointerup',endDrag);host.addEventListener('pointercancel',endDrag);host.addEventListener('pointerleave',()=>{if(drag&&!drag.moving)drag=null;});
   function mapAnchor(clientX,clientY){
     const rect=host.querySelector('svg').getBoundingClientRect();
+    const frame=frameView(view);
     return Number.isFinite(clientX)&&Number.isFinite(clientY)
-      ? [(clientX-rect.left)/rect.width,(clientY-rect.top)/rect.height]
+      ? [.5+((clientX-rect.left)/rect.width-.5)*frame[2]/view[2],.5+((clientY-rect.top)/rect.height-.5)*frame[3]/view[3]]
       : [.5,.5];
   }
   function trackpadZoom(event){

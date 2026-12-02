@@ -1,6 +1,6 @@
 import {leastSquares} from './analysis.mjs?v=youth-fit';
 import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs?v=schooling-groups';
-import {createCountryMap} from './country-map.mjs?v=distinct-card-values';
+import {createCountryMap} from './country-map.mjs?v=full-map-frame';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
