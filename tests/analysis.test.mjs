@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {compare,DEFAULTS,indexMetric,pearson,readState,analyticalCSV} from '../web/analysis.mjs';
+import {compare,DEFAULTS,indexMetric,pearson,readState,analyticalCSV,trajectories} from '../web/analysis.mjs';
 const countries=[{id:'AAA',name:'Alpha, "Example"',regionId:'R1',region:'Region 1'},{id:'BBB',name:'Beta',regionId:'R1',region:'Region 1'},{id:'CCC',name:'Gamma',regionId:'R2',region:'Region 2'}];
 const metric=(code,rows,sourceId='2')=>({code,sourceId,rows});
 function fixture(){return {countries,retrievedAt:'2026-11-28T00:00:00Z',metrics:{
@@ -69,4 +69,27 @@ test('saved research extract is complete for all four notebook measures and excl
  const n=JSON.parse(readFileSync(new URL('../web/data/notebook-findings.json',import.meta.url)));
  assert.equal(n.tables.youth.length,5);assert.equal(n.tables.adult.length,10);assert.equal(n.tables.noSchool.length,35);
  assert.equal(n.tables.youthCorrelation[0].pearson_r,'0.3079');assert.equal(n.tables.adultCorrelation[0].pearson_r,'0.3005');
+});
+
+test('trajectories group countries by spending change across decades and 1990–2010 no-schooling change',()=>{
+  const data={metrics:{
+    spending:{code:'S',rows:[['A',1995,3],['A',2015,5],['B',1995,6],['B',2021,4],['C',2000,9.66],['C',2008,5.15],['D',1995,4],['D',2015,4.2]]},
+    noSchool:{code:'N',rows:[['A',1990,70],['A',2010,60],['B',1990,40],['B',2010,30],['C',2000,70],['C',2010,57],['D',1990,30],['D',2010,29]]}
+  }};
+  const t=trajectories(data,['A','B','C','D','E']);
+  assert.equal(t.get('A').group,'sustained');
+  assert.equal(t.get('A').decades.find(d=>d.label==='2010s').mean,5);
+  assert.equal(t.get('B').group,'progressOnly');
+  assert.equal(t.get('C').spendingBasis,'observations');
+  assert.ok(Math.abs(t.get('C').spendingChange+4.51)<1e-9);
+  assert.equal(t.get('D').group,'stalled');
+  assert.equal(t.get('E').schoolingChange,null);
+});
+
+test('saved extract: nine of the 21 default no-schooling countries raised spending as the gap closed',()=>{
+  const d=JSON.parse(readFileSync(new URL('../web/data/research.json',import.meta.url)));
+  const ranked=compare(d,{...DEFAULTS,question:'noSchool'}).ranked;
+  const groups=[...trajectories(d,ranked.map(r=>r.id)).values()].reduce((m,t)=>(m[t.group]=(m[t.group]??0)+1,m),{});
+  assert.equal(ranked.length,21);
+  assert.deepEqual(groups,{sustained:9,progressOnly:8,spendingOnly:1,stalled:3});
 });

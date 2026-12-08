@@ -124,7 +124,7 @@ The [CS448B final-project brief](https://magrawala.github.io/cs448b-fa26/finalPr
 | --- | --- | --- |
 | Scatterplot | Compare the five youth-literacy leaders and the size of their differences | Magnified/full scale, country selection, and source comparison |
 | Ranked bar chart | Investigate the adult-literacy bottom ten and their spending | Reorder the fixed cohort by literacy/spending/name, select a country |
-| Four cutoff groups | See where spending and lack of formal schooling coexist | Change either cutoff, select a group, and inspect a country’s measures and reporting years |
+| Ranked trajectory list | See where spending and lack of formal schooling coexist, and which countries raised spending as the no-schooling share fell | Change either cutoff, filter by region or one of four trajectory groups, and select a country to open its combined spending, no-schooling and youth-literacy history |
 | Geographic choropleth with small-economy locators | Locate patterns across countries and regions | Shared source/cutoffs, measure and region filters, country selection, zoom, pan and linked history |
 
 Every chart has a source label, exact-value evidence, explanatory prose and export support. Original results and the API comparison remain distinct because both vintage and method differ. The evidence archive supports reproducibility and scope checks. Broad World Bank education data is well studied; the article’s topic/angle still needs a related-work and novelty review. Course deliverables outside this website include the design-review presentation, the voiceover demo video (up to two minutes) and submission through Canvas; none has been submitted or represented as complete here.

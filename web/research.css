@@ -24,18 +24,6 @@ main, footer {
   margin-inline: 0;
 }
 .article-header { padding: clamp(40px, 4.5vw, 64px) 0 32px; }
-.publication {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-  font-size: 12px;
-  line-height: 1.5;
-  font-weight: 700;
-  letter-spacing: .055em;
-  text-transform: uppercase;
-}
-.publication::before { content: ""; width: 34px; height: 4px; background: var(--bright-blue); }
 .article-header h1 {
   font-size: clamp(42px, 5.4vw, 74px);
   line-height: 1.025;
@@ -118,7 +106,6 @@ main, footer {
   main, footer { width: min(1680px, 89%); }
   .article-header { padding-block: clamp(30px, 3vw, 54px) 30px; }
   .article-header h1 { font-size: clamp(44px, 4.3vw, 80px); margin-bottom: 16px; }
-  .publication { margin-bottom: 14px; }
   .standfirst { font-size: clamp(18px, 1.25vw, 22px); }
   .method-list p { max-width: 74ch; }
   .country-map svg { max-height: clamp(395.2px, 53.04vh, 728px); }
@@ -145,7 +132,6 @@ main, footer {
 @media (max-width: 760px) {
   main, footer { width: calc(100% - 36px); }
   .article-header { padding: 34px 0 26px; }
-  .publication { font-size: 10px; gap: 8px; margin-bottom: 16px; }
   .article-header h1 { letter-spacing: -.045em; }
   .map-description { padding-block: 12px; }
   .map-legend-title { width: 100%; }
@@ -319,3 +305,33 @@ main, footer {
 .schooling-history-legend span { width: 1.5rem; border-top: 3px solid currentColor; }
 
 .schooling-history-legend .shared-year-key { border-top: 2px dotted #607787; }
+
+/* Trajectory groups in the no-schooling ranking */
+.rank-tools label{display:flex;align-items:center;font-size:.85rem}
+.trajectory-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:0 0 1rem}
+.trajectory-summary button{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;padding:.6rem .75rem;border:1px solid var(--line);border-left:4px solid var(--chip);border-radius:4px;background:#fff;font-size:.8rem;line-height:1.3;color:#002244}
+.trajectory-summary button strong{font-size:1.5rem;line-height:1.1}
+.trajectory-summary button[aria-pressed=true]{background:#eaf6fb;border-color:var(--chip);box-shadow:inset 0 0 0 1px var(--chip)}
+.trajectory-chip{display:inline-flex;align-items:center;gap:.35rem;font-style:normal;font-weight:400;font-size:.75rem;color:#33495a;line-height:1.3}
+.trajectory-chip::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:var(--chip);flex:none}
+.rank-name>span{display:flex;flex-direction:column;gap:.1rem}
+.rank-row{cursor:pointer}
+.rank-row[aria-pressed=true]{background:#e2f3fa;box-shadow:inset 3px 0 #0076a3}
+.rank-change{position:absolute;height:3px;background:var(--chip);opacity:.75;top:50%;transform:translateY(-50%)}
+.rank-from,.rank-to{position:absolute;top:50%;width:.72rem;height:.72rem;border-radius:50%;transform:translate(-50%,-50%)}
+.rank-from{background:#fff;border:2px solid #607787}
+.rank-to{background:var(--chip);border:1px solid #fff}
+.rank-key-from,.rank-key-to{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;vertical-align:-1px}
+.rank-key-from{border:2px solid #607787;background:#fff}
+.rank-key-to{background:#33495a}
+.rank-track b{font-weight:400;font-size:.75rem;white-space:nowrap}
+.rank-spend{display:flex;flex-direction:column;align-items:flex-end;gap:.15rem}
+.rank-spend small{font-size:.72rem;color:#33495a}
+.decade-spark{display:flex;align-items:flex-end;gap:2px;height:1.6rem;width:3.6rem}
+.decade-spark i{flex:1;background:#005a9c;border-radius:1px 1px 0 0}
+.decade-spark i.empty{background:repeating-linear-gradient(45deg,#fff,#fff 2px,#c3d2db 2px,#c3d2db 3px)}
+.history-trajectory{font-size:.95rem;line-height:1.5;margin:.75rem 0 .25rem;color:#273e50}
+.history-trajectory .trajectory-chip{font-size:.85rem;font-weight:700;color:#002244;margin-right:.35rem}
+@media(max-width:760px){.trajectory-summary{grid-template-columns:1fr 1fr}.rank-track b{display:none}}
+.article-prose ul{margin:0 0 1em;padding-left:1.2em}.article-prose li{margin-bottom:.4em}
+@media(max-width:600px){.rank-row,.rank-head{grid-template-columns:minmax(0,36%) minmax(0,1fr) 4rem}.rank-head{font-size:.72rem}.trajectory-chip{font-size:.68rem}.decade-spark{width:3.4rem}}

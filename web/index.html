@@ -5,14 +5,13 @@
 <meta name="description" content="Investigate education spending, literacy, and schooling through linked country comparisons and transparent World Bank data.">
 <meta name="theme-color" content="#002244">
 <title>Education spending and the literacy divide · World Bank Comprehensive Data Review</title>
-<link rel="stylesheet" href="./research.css?v=combined-schooling-lines"><script type="module" src="./research-app.mjs?v=combined-schooling-lines"></script>
+<link rel="stylesheet" href="./research.css?v=trajectories"><script type="module" src="./research-app.mjs?v=trajectories"></script>
 </head>
 <body>
 <a class="skip" href="#research">Skip to article</a>
 <main>
 <article id="research">
 <header class="article-header">
-  <p class="publication">World Bank Comprehensive Data Review</p>
   <h1>Education spending and the literacy divide</h1>
   <p class="standfirst">Countries that spend a larger share of their economy on education tend to have higher literacy rates. The averages hide how far apart the budgets can be when literacy is nearly the same.</p>
   <p class="byline">By <strong>Mario Portillo</strong></p>
@@ -108,7 +107,7 @@
 <section class="story-chapter" id="chapter-noSchool" aria-labelledby="story-noSchool-title">
   <div class="article-prose">
     <h2 id="story-noSchool-title">Who never went to school?</h2>
-    <p>Return to the historical schooling data from the map. Start with spending above 4% of GDP and no formal schooling above 10%, then raise either cutoff to see which countries stay on the list. The lines show the share of people age 15 and older who had no formal schooling.</p>
+    <p>Return to the historical schooling data from the map. Start with spending above 4% of GDP and no formal schooling above 10%, then raise either cutoff to see which countries stay on the list. Two questions guide this chapter. What do countries that spend heavily but still have many adults without schooling have in common? And which of them kept investing as that gap closed? Use the four trajectory groups to filter the list.</p>
   </div>
   <figure class="story-visual">
     <figcaption>
@@ -119,10 +118,10 @@
       <label for="story-spending">Spending above <output id="story-spending-value">4</output>% of GDP<input id="story-spending" type="range" min="0" max="12" step="0.5" value="4"></label>
       <label for="story-schooling">No formal schooling above <output id="story-schooling-value">10</output>% of people age 15+<input id="story-schooling" type="range" min="0" max="80" step="5" value="10"></label>
     </div>
-    <div class="rank-tools"><label>Region <select id="schooling-region"><option value="all">All regions</option></select></label>
-</div>
+    <div class="rank-tools"><label>Region <select id="schooling-region"><option value="all">All regions</option></select></label><label>Trajectory <select id="schooling-trajectory"><option value="all">All trajectories</option></select></label></div>
+    <div id="trajectory-summary" class="trajectory-summary" role="group" aria-label="Filter by trajectory"></div>
     <p id="rank-status" class="chart-note" role="status"></p>
-    <div class="rank-head"><span>Country</span><div>People age 15+ with no formal schooling<div class="rank-axis"><span>0%</span><span>50%</span><span>100%</span></div></div><span>Spending<br>(% of GDP)</span></div>
+    <div class="rank-head"><span>Country and trajectory</span><div>People age 15+ with no formal schooling, <span class="rank-key-from" aria-hidden="true"></span> first estimate since 1990 → <span class="rank-key-to" aria-hidden="true"></span> 2010<div class="rank-axis"><span>0%</span><span>50%</span><span>100%</span></div></div><span>Spending by decade<br><small>1990s–2020s, change</small></span></div>
     <div id="schooling-ranks" class="rank-scroll" role="list" aria-label="Countries ranked by share with no formal schooling"></div>
     <details class="story-evidence"><summary>Inspect the complete source result</summary><div id="story-noSchool-evidence" class="table-scroll"></div><button type="button" class="text-button" data-story-csv="noSchool">Download these source results ↓</button></details>
   </figure>
@@ -130,10 +129,23 @@
     <!-- Add or edit the noSchool commentary here. The paragraphs with IDs follow the selected source. -->
     <p id="story-noSchool-finding" class="story-finding"></p>
     <p id="story-noSchool-caution" class="chapter-caution"></p>
-    <h3>Five countries, different paths</h3>
-    <p>At the default cutoffs, Mozambique, Yemen, Burundi, Rwanda and Eswatini have the highest shares of adults with no formal schooling among countries averaging more than 4% of GDP in education spending. These ranks use the saved World Bank extract and only years with both measures. The five case studies stay fixed as you explore other cutoffs above. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <h3>Who kept investing, and who did not</h3>
+    <p>Each row now shows two trajectories. The line on the left traces the share of people age 15 and older with no formal schooling, from the first Barro–Lee estimate since 1990 to the last one in 2010. The small bars on the right show average education spending in each decade from the 1990s to the 2020s. Hatched bars mark decades with no reported spending. A country counts as raising spending if its latest decade averaged at least 0.5 percentage points of GDP more than its earliest. The gap counts as closing if the no-schooling share fell by at least 5 points. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <p>At the default cutoffs, 21 countries make the list, and they split into four groups.</p>
+    <ul>
+      <li><strong>Raised spending as the gap closed (9).</strong> Mozambique, Burundi, Rwanda, Tanzania, Algeria, Tunisia, Botswana, Brazil and South Africa. Mozambique made the largest move, from an average of 2.22% of GDP in the 1990s to 6.16% in the 2020s. Tanzania doubled its share, from 1.60% to 3.20%.</li>
+      <li><strong>Gap closed without a rise in spending (8).</strong> Yemen, Egypt, Ghana, Qatar, the Maldives, Kenya, Saudi Arabia and Lesotho. Several began with very high spending and later cut back. Lesotho went from 9.62% in the 1990s to 6.96% in the 2020s, and Kenya from 5.98% to 4.49%.</li>
+      <li><strong>Raised spending, gap little changed (1).</strong> Namibia lifted spending from 7.13% to 9.54% of GDP. Its no-schooling share moved only from 24.1% to 20.8%.</li>
+      <li><strong>Little progress on either (3).</strong> Eswatini, Viet Nam and Portugal. Viet Nam’s no-schooling estimate rose from 13.2% to 15.2% while its spending share fell.</li>
+    </ul>
+    <p>The no-schooling share fell in 19 of the 21 countries, whatever happened to spending. It rose only in Eswatini and Viet Nam. That is expected. As children who attended school turn 15, they gradually replace older adults who never attended. Spending as a share of GDP is only a rough measure of effort. It does not show where the money went or how many children it had to serve. Eswatini’s classification also rests on a 2005 estimate of 52.3%, far above its 1990–2000 and 2010 values. That spike looks more like a data problem than a real reversal. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <h3>What the high spenders have in common</h3>
+    <p><strong>Small economies and many children.</strong> A large share of a small economy can still be very little money for each child. UNESCO’s 2019 <cite>Global Education Monitoring Report</cite> found that low-income countries accounted for 0.5% of global education spending, against 65% for high-income countries, although the two groups had roughly equal numbers of school-age children. In 2010, children under 15 made up 45.8% of Mozambique’s population, 45.1% of Burundi’s, 43.5% of Yemen’s and 42.4% of Rwanda’s. Rwanda’s share has since fallen to 37.7% and Eswatini’s to 33.4%. Mozambique and Burundi remain near 45%. <a href="#reference-18" aria-label="Reference 18">[18]</a> <a href="#reference-19" aria-label="Reference 19">[19]</a></p>
+    <p><strong>Conflict interrupted schooling.</strong> Mozambique’s civil war ended in 1992, and its no-schooling estimate peaked at 79.0% in 1995. During Burundi’s civil war, primary completion fell from 48.0% in 1993 to 24.6% in 2000. Yemen had the steepest decline of the five, from 84.0% in 1990 to 57.5% in 2010, but war after 2015 has reversed much of that progress, as described below. <a href="#reference-1" aria-label="Reference 1">[1]</a> <a href="#reference-18" aria-label="Reference 18">[18]</a></p>
+    <p><strong>Budgets relied on donors.</strong> In Burundi, donor aid funded an average of 83% of investment in basic education through the Education Common Fund. When budget support was suspended, that funding fell by 30% in 2015 and by 69% in 2016. A high spending share can therefore depend on decisions made outside the country. <a href="#reference-20" aria-label="Reference 20">[20]</a></p>
+    <p><strong>The five highest no-schooling shares.</strong> Mozambique, Yemen, Burundi, Rwanda and Eswatini top the ranking among countries averaging more than 4% of GDP in education spending. The ranking uses only years with both measures. These five case studies stay fixed when you change the cutoffs above. Select any row to open its history in the chart below. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
   </div>
-  <figure class="story-visual">
+  <figure class="story-visual" id="schooling-history-figure">
     <figcaption><h3>Education spending and schooling over time</h3></figcaption>
     <label class="story-sort" for="schooling-history-country">Country
       <select id="schooling-history-country">
@@ -141,16 +153,25 @@
         <option value="BDI">Burundi</option><option value="RWA">Rwanda</option><option value="SWZ">Eswatini</option>
       </select>
     </label>
+    <p id="schooling-history-trajectory" class="history-trajectory" aria-live="polite"></p>
     <p id="schooling-history-matches" class="chart-note" aria-live="polite"></p>
     <ul id="schooling-history-legend" class="schooling-history-legend chart-note" aria-label="Line colors"></ul>
     <div id="schooling-history-chart" class="story-chart"></div>
-    <p class="chart-note">World Bank API observations, 1990–2025. Dots mark reported years. Lines connect observations across years with gaps in reporting. Vertical dotted guides mark years with at least two reported measures. Larger dots mark the same-year spending and schooling observations used in the ranking. The adult no-schooling series ends in 2010. Youth literacy measures a different outcome for ages 15–24 and can offer a later view of how younger cohorts are doing. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <p class="chart-note">World Bank API observations, 1990–2025, on one chart. No schooling and youth literacy use the left axis (0–100% of people); education spending uses the right axis (% of GDP). Dots mark reported years. Lines connect observations across years with gaps in reporting. Vertical dotted guides, with a small dot on the year axis, mark years when two or more measures were reported; hover over a guide to compare them. Larger dots mark the same-year spending and schooling observations used in the ranking. The adult no-schooling series ends in 2010. Youth literacy measures a different outcome for ages 15–24 and can offer a later view of how younger cohorts are doing. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
     <details class="story-evidence"><summary>See values by reporting year</summary><div id="schooling-history-table" class="table-scroll"></div></details>
   </figure>
   <div class="article-prose commentary">
     <p><strong>Removing fees was a common response.</strong> Mozambique and Burundi removed primary school fees in 2005. Eswatini began phasing in free primary education in 2010, and its sector analysis recorded a rise in first-grade entrants that year. Rwanda’s Nine-Year Basic Education program began in 2009 and expanded access to lower secondary school. These reforms targeted barriers facing children still of school age. Yemen’s 2021–2024 education recovery project worked with international partners to help schools keep operating, including through teacher incentives. The project documents activity after the last year of Yemen’s spending series in this extract. <a href="#reference-9" aria-label="Reference 9">[9]</a> <a href="#reference-10" aria-label="Reference 10">[10]</a> <a href="#reference-11" aria-label="Reference 11">[11]</a> <a href="#reference-12" aria-label="Reference 12">[12]</a> <a href="#reference-13" aria-label="Reference 13">[13]</a></p>
     <p><strong>Spending shares moved in different directions.</strong> In the saved extract, Mozambique rose from 3.86% of GDP in 2005 to 5.25% in 2010 and 5.98% in 2022. Burundi climbed from 2.65% in 2000 to 6.78% in 2010, then reported 4.50% in 2025. Rwanda rose from 3.43% in 2000 to 4.63% in 2010 and was close to that level in 2024. Eswatini fluctuated around 5–7% for much of the period and reported 6.03% in 2024. Yemen reported 9.66% in 2000 and 5.15% in 2008, its latest spending observation in this extract. Only the 2000 spending figure pairs with a no-schooling estimate for Yemen. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
-    <p><strong>The adult measure moves over generations.</strong> All five had a lower no-schooling estimate in 2010 than in 2000. Mozambique went from 77.45% to 68.14%, and Yemen from 70.83% to 57.49%. Eswatini’s estimate first rose in 2005 before dropping to 32.94% in 2010. Those endpoints need not have spending values in both years. When more children attend school and reach age 15, they can gradually bring down the share of people age 15 and older who have never attended. School budgets can therefore benefit future cohorts while adults who missed school decades earlier still count in the measure. The later youth literacy observations are higher than the earliest shown for Mozambique, Burundi, Rwanda and Eswatini, while Yemen has a single observation in 1994. The series cannot establish how much those reforms contributed. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <p><strong>The adult measure changes over generations.</strong> All five had a lower no-schooling estimate in 2010 than in 2000. Mozambique went from 77.45% to 68.14%, and Yemen from 70.83% to 57.49%. Children enter the age 15+ measure only years after they start school, so the effect of a reform shows up slowly. Primary school data show the change more directly. Between 2000 and 2010, the share of primary-age children out of school fell from 45.2% to 6.6% in Mozambique and from 57.7% to 5.8% in Burundi. In Rwanda it fell from 34.6% in 1999 to 11.3% in 2002. Between 2000 and 2010, adult no-schooling fell by only 8 to 9 points in each of these three countries. <a href="#reference-1" aria-label="Reference 1">[1]</a> <a href="#reference-18" aria-label="Reference 18">[18]</a></p>
+    <p><strong>Since 2010, the paths have diverged.</strong> The Barro–Lee series ends in 2010, so later years rely on spending, youth literacy and primary school data.</p>
+    <ul>
+      <li><strong>Rwanda and Eswatini kept primary school access near universal.</strong> Rwanda’s primary out-of-school rate was 0.5% in 2023. Eswatini’s fell from 19.9% in 2009 to 3.8% in 2022.</li>
+      <li><strong>Mozambique sustained its spending.</strong> Spending stayed above 5% of GDP in every reported year from 2010 to 2022. Youth literacy rose from 47.0% in 1997 to 71.4% in 2022.</li>
+      <li><strong>Burundi partly reversed.</strong> Spending fell back from its 2010–2014 peak. The primary out-of-school rate rose from 5.8% in 2010 to 26.5% in 2025, and primary completion dropped from 69.1% in 2013 to 47.6% in 2020.</li>
+      <li><strong>Yemen reversed the most.</strong> Its 2024–2030 education sector plan puts public education spending at 1.6% of GDP in 2020 and an estimated 1.8% in 2023. In 2022, more than 170,000 permanent teachers, about 58% of all teaching staff, were paid irregularly.</li>
+    </ul>
+    <p>These series describe what happened alongside each reform. They cannot show how much the reforms themselves contributed. <a href="#reference-1" aria-label="Reference 1">[1]</a> <a href="#reference-18" aria-label="Reference 18">[18]</a> <a href="#reference-21" aria-label="Reference 21">[21]</a></p>
   </div>
 </section>
 
@@ -187,6 +208,10 @@
     <li id="reference-15">International Monetary Fund (2025). <a href="https://www.imf.org/-/media/files/publications/cr/2025/english/1smrea2025001-source-pdf.pdf#page=66"><cite>Republic of San Marino: 2025 Article IV Consultation</cite>, Annex VII on education expenditure</a>.</li>
     <li id="reference-16">World Bank (2023). <a href="https://documents1.worldbank.org/curated/en/099051523071076581/pdf/P1777340ebd5720e50b2bd023a031d7f955.pdf#page=163"><cite>Pacific Public Expenditure Review</cite>, Box 3.1 on Tuvalu’s education spending</a>.</li>
     <li id="reference-17">World Bank and UNESCO Institute for Statistics. <a href="https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SE.ADT.1524.LT.ZS">Youth literacy indicator definition and methodology</a>.</li>
+    <li id="reference-18">World Bank. World Development Indicators via the Indicators API, retrieved December 8, 2026: <a href="https://data.worldbank.org/indicator/SP.POP.0014.TO.ZS">population ages 0–14 (% of total)</a>, <a href="https://data.worldbank.org/indicator/SE.PRM.UNER.ZS">children out of school (% of primary school age)</a> and <a href="https://data.worldbank.org/indicator/SE.PRM.CMPT.ZS">primary completion rate</a>.</li>
+    <li id="reference-19">UNESCO (2019). <a href="https://gem-report-2019.unesco.org/chapter/finance/"><cite>Global Education Monitoring Report 2019</cite>, Finance chapter</a>.</li>
+    <li id="reference-20">UNICEF and World Bank (2019). <a href="https://www.unicef.org/esa/media/6066/file/UNICEF_&amp;_World_Bank_Burundi-Education_PER-2019.pdf#page=15"><cite>Burundi Education Public Expenditure Review</cite>, executive summary</a>.</li>
+    <li id="reference-21">Republic of Yemen, Ministry of Education (2024). <a href="https://educationoutloud.org/wp-content/uploads/2025/12/Yemen-ESP-2024-2030-ENG.pdf#page=26"><cite>Education Sector Plan 2024–2030</cite></a>, education spending (p. 26) and teacher pay (p. 49).</li>
   </ol>
 </section>
 </article>

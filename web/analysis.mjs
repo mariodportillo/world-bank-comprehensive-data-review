@@ -84,3 +84,34 @@ export function analyticalCSV(result,state,data) {
   const rows=result.rows.map(r=>[r.name,r.id,r.region,r.x,r.y,metric.code,r.years.join(';'),r.n,r.adult,r.adultYears.join(';'),state.question==='noSchool'?r.qualifies:'',state.mode==='year'?'single common year':'mean over paired country-years',result.start,result.end,state.mode==='year'?1:state.minYears,state.question==='noSchool'?state.spending:'',state.question==='noSchool'?state.noSchool:'',data.metrics.spending.sourceId,metric.sourceId,data.metrics.spending.sourceUpdated,metric.sourceUpdated,data.metadataRetrievedAt??data.retrievedAt,data.retrievedAt]);
   return [cols,...rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
 }
+
+/** Decade-level spending and 1990–2010 no-schooling change, used to group countries by trajectory. */
+export const DECADES=[[1990,1999,'1990s'],[2000,2009,'2000s'],[2010,2019,'2010s'],[2020,2025,'2020s']];
+export const TRAJECTORIES={
+  sustained:{label:'Raised spending as the gap closed',color:'#087855'},
+  progressOnly:{label:'Gap closed without a rise in spending',color:'#005a9c'},
+  spendingOnly:{label:'Raised spending, gap little changed',color:'#9a6700'},
+  stalled:{label:'Little progress on either',color:'#a34512'}
+};
+export function trajectories(data,ids,{schoolingDrop=5,spendingRise=0.5}={}){
+  const spending=indexMetric(data.metrics.spending),schooling=indexMetric(data.metrics.noSchool);
+  const out=new Map();
+  for(const id of ids){
+    const sp=[...(spending.get(id)??new Map())].sort((a,b)=>a[0]-b[0]);
+    const ns=[...(schooling.get(id)??new Map())].filter(([year])=>year>=1990&&year<=2010).sort((a,b)=>a[0]-b[0]);
+    const decades=DECADES.map(([from,to,label])=>{
+      const values=sp.filter(([year])=>year>=from&&year<=to).map(([,value])=>value);
+      return {label,n:values.length,mean:values.length?mean(values):null};
+    });
+    const reported=decades.filter(d=>d.n);
+    const spendingChange=reported.length>1?reported.at(-1).mean-reported[0].mean:sp.length>1?sp.at(-1)[1]-sp[0][1]:null;
+    const schoolingStart=ns[0]??null,schoolingEnd=ns.length>1?ns.at(-1):null;
+    const schoolingChange=schoolingEnd?schoolingEnd[1]-schoolingStart[1]:null;
+    const closing=schoolingChange!==null&&schoolingChange<=-schoolingDrop;
+    const rising=spendingChange!==null&&spendingChange>=spendingRise;
+    const group=closing?(rising?'sustained':'progressOnly'):(rising?'spendingOnly':'stalled');
+    out.set(id,{id,decades,spendingChange,spendingBasis:reported.length>1?'decades':'observations',
+      schoolingStart,schoolingEnd,schoolingChange,group});
+  }
+  return out;
+}
