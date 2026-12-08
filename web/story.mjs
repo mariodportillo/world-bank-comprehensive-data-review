@@ -1,4 +1,4 @@
-import {leastSquares} from './analysis.mjs?v=youth-fit';
+import {indexMetric, leastSquares} from './analysis.mjs?v=youth-fit';
 import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs?v=schooling-groups';
 import {createCountryMap} from './country-map.mjs?v=full-map-frame';
 
@@ -63,7 +63,7 @@ export function createStory({getData,notebook,world}) {
       ? 'Select one of the five countries in the original notebook’s youth-literacy ranking.'
       : 'These shortcuts show the five highest youth-literacy averages. Exact ties are listed alphabetically. Select any dot to inspect another country.';
     $('story-youth-countries').innerHTML=youth.featured.map(r=>`<button type="button" data-story-country="${r.id}" data-story-question="youth" aria-pressed="${!youthGroupSelected && r.id===selected.youth}">${esc(r.name)}</button>`).join('');
-    renderScatter(youth);renderBars(adult);renderSchooling(schooling);countryMap?.render();
+    renderScatter(youth);renderBars(adult);renderSchooling(schooling);renderSchoolingHistory();countryMap?.render();
   }
   function evidence(q,result){
     return `<table><caption class="sr-only">${options.basis==='notebook'?'Original notebook':'API comparison'} ${label[q]} result</caption><thead><tr><th scope="col">Country</th><th scope="col">Spending<br><small>% GDP</small></th><th scope="col">${label[q]}<br><small>%</small></th>${q==='noSchool'?'<th scope="col">Adult literacy<br><small>% ages 15+</small></th>':''}</tr></thead><tbody>${(q==='noSchool'?result.rows:options.basis==='notebook'?result.rows:result.featured).map(r=>`<tr><td>${esc(r.name)}<small>${r.id}</small></td><td>${f(r.x)}</td><td>${f(r.y)}</td>${q==='noSchool'?`<td>${f(r.adult)}</td>`:''}</tr>`).join('')}</tbody></table>`;
@@ -126,6 +126,48 @@ export function createStory({getData,notebook,world}) {
     rows.forEach((r,i)=>{const y=T+i*30,active=r.id===selected.adult,maxName=W<450?17:W<800?23:32,name=r.name.length>maxName?r.name.slice(0,maxName-1)+'…':r.name;svg+=`<g class="story-bar" data-story-country="${r.id}" data-story-question="adult" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'adult'))}"><title>${esc(pointLabel(r,'adult'))}</title><rect x="0" y="${y-4}" width="${W}" height="29" fill="${active?'#e6f6fc':'transparent'}"/><rect x="${L}" y="${y+2}" width="${r.y/100*pw}" height="13" fill="${active?'#002244':'#0076a3'}"/>${text(L-8,y+13,name,'text-anchor="end" pointer-events="none"')}${text(L+r.y/100*pw+5,y+13,f(r.y,1),'pointer-events="none"')}${text(W-7,y+13,f(r.x),'text-anchor="end" pointer-events="none"')}</g>`;});
     target.innerHTML=svg+'</svg>';
   }
+  function renderSchoolingHistory(){
+    const country=$('schooling-history-country');
+    const name=country.selectedOptions[0].textContent;
+    const data=getData();
+    const series=[
+      {key:'spending',title:'Education spending (% of GDP)',color:'#006289',max:12},
+      {key:'noSchool',title:'People age 15+ with no formal schooling (%)',color:'#002244',max:100},
+      {key:'youth',title:'Youth literacy, ages 15–24 (%)',color:'#0076a3',max:100}
+    ].map(metric=>({...metric,years:indexMetric(data.metrics[metric.key]).get(country.value)??new Map()}));
+    const [spending,schooling]=series;
+    const years=[...new Set(series.flatMap(metric=>[...metric.years.keys()]))].sort((a,b)=>a-b);
+    const matched=years.filter(year=>year>=2000&&spending.years.has(year)&&schooling.years.has(year));
+    const pairs=matched.map(year=>`${year} (${f(spending.years.get(year))}% of GDP, ${f(schooling.years.get(year))}% no schooling)`);
+    $('schooling-history-matches').textContent=pairs.length
+      ? `Years used in the ranking for ${name}: ${pairs.join(' · ')}.`
+      : `No matched spending and no-schooling observations since 2000 for ${name}.`;
+
+    const chart=$('schooling-history-chart');
+    const width=Math.max(250,chart.clientWidth||600);
+    const left=45,right=20,panelHeight=112,height=series.length*panelHeight+27;
+    const x=year=>left+(year-1990)/35*(width-left-right);
+    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Reported spending, adult no schooling, and youth literacy over time for ${esc(name)}. Exact values are in the reporting-year table below.">`;
+    series.forEach((metric,i)=>{
+      const top=i*panelHeight+28,bottom=top+65;
+      const max=Math.max(metric.max,Math.ceil(Math.max(...metric.years.values())/2)*2);
+      const y=value=>bottom-value/max*65;
+      svg+=text(left,top-10,metric.title,'font-weight="700"');
+      for(const tick of [0,max/2,max]){
+        svg+=`<line x1="${left}" x2="${width-right}" y1="${y(tick)}" y2="${y(tick)}" stroke="#d6e1e7"/>`;
+        svg+=text(left-7,y(tick)+4,`${tick}%`,'text-anchor="end"');
+      }
+      for(const [year,value] of metric.years){
+        const paired=metric.key!=='youth'&&matched.includes(year);
+        svg+=`<circle cx="${x(year)}" cy="${y(value)}" r="${paired?5:3.5}" fill="${metric.color}" stroke="${paired?'#002244':'white'}"><title>${year} · ${f(value)}%${paired?' · Included in ranking':''}</title></circle>`;
+      }
+    });
+    for(const year of [1990,2000,2010,2020,2025])svg+=text(x(year),height-13,year,'text-anchor="middle"');
+    chart.innerHTML=svg+'</svg>';
+    $('schooling-history-table').innerHTML=`<table><caption class="sr-only">${esc(name)} reporting years. A dash means no observation was reported.</caption>
+      <thead><tr><th scope="col">Year</th>${series.map(metric=>`<th scope="col">${metric.title}</th>`).join('')}<th scope="col">Used in ranking</th></tr></thead>
+      <tbody>${years.map(year=>`<tr><th scope="row">${year}</th>${series.map(metric=>`<td>${f(metric.years.get(year))}</td>`).join('')}<td>${matched.includes(year)?'Yes':'—'}</td></tr>`).join('')}</tbody></table>`;
+  }
   function renderSchooling(result){
     const region=$('schooling-region');
     const countries=new Map(getData().countries.map(c=>[c.id,c]));
@@ -161,6 +203,7 @@ export function createStory({getData,notebook,world}) {
     chapter.addEventListener('click',choose);chapter.addEventListener('keydown',choose);
   });
   for(const id of ['story-spending','story-schooling'])$(id).addEventListener('input',()=>{options.spending=Number($('story-spending').value);options.noSchool=Number($('story-schooling').value);persist();render();});
+  $('schooling-history-country').addEventListener('change',renderSchoolingHistory);
   $('schooling-region').addEventListener('change',()=>renderSchooling(results.noSchool));
   $('adult-sort').addEventListener('change',()=>renderBars(results.adult));$('youth-full-scale').addEventListener('change',()=>renderScatter(results.youth));
   document.querySelectorAll('[data-story-csv]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.storyCsv,result=results[q];if(options.basis==='notebook'){const rows=notebook.tables[q],columns=Object.keys(rows[0]);download(`notebook-${q}-original.csv`,savedRowsCSV(columns,rows.map(r=>columns.map(c=>r[c]))));}else{const rows=q==='noSchool'?result.rows:result.featured;download(`api-${q}-story.csv`,savedRowsCSV(['country','iso3','spending_pct_GDP','outcome_pct','matched_years','adult_literacy_context','adult_context_years','retrieved_at'],rows.map(r=>[r.name,r.id,r.x,r.y,r.years.join(';'),r.adult,r.adultYears.join(';'),getData().retrievedAt])));}}));

@@ -5,7 +5,7 @@
 <meta name="description" content="Investigate education spending, literacy, and schooling through linked country comparisons and transparent World Bank data.">
 <meta name="theme-color" content="#002244">
 <title>Education spending and the literacy divide · World Bank Comprehensive Data Review</title>
-<link rel="stylesheet" href="./research.css?v=shared-article-width"><script type="module" src="./research-app.mjs?v=narrative-references"></script>
+<link rel="stylesheet" href="./research.css?v=shared-article-width"><script type="module" src="./research-app.mjs?v=schooling-history"></script>
 </head>
 <body>
 <a class="skip" href="#research">Skip to article</a>
@@ -125,7 +125,26 @@
     <!-- Add or edit the noSchool commentary here. The paragraphs with IDs follow the selected source. -->
     <p id="story-noSchool-finding" class="story-finding"></p>
     <p id="story-noSchool-caution" class="chapter-caution"></p>
-    <p>Each API comparison pairs spending and the outcome within the same reporting year, then averages those pairs by country. The years can differ across countries, as they do for Mozambique and Yemen. The spending measure is a share of GDP, so it leaves open how much money schools had per student.</p>
+    <h3>Five countries, different paths</h3>
+    <p>At the default cutoffs, Mozambique, Yemen, Burundi, Rwanda and Eswatini have the highest shares of adults with no formal schooling among countries averaging more than 4% of GDP in education spending. These ranks use the saved World Bank extract and only years with both measures. The five case studies stay fixed as you explore other cutoffs above. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+  </div>
+  <figure class="story-visual">
+    <figcaption><h3>Education spending and schooling over time</h3></figcaption>
+    <label class="story-sort" for="schooling-history-country">Country
+      <select id="schooling-history-country">
+        <option value="MOZ">Mozambique</option><option value="YEM">Yemen</option>
+        <option value="BDI">Burundi</option><option value="RWA">Rwanda</option><option value="SWZ">Eswatini</option>
+      </select>
+    </label>
+    <p id="schooling-history-matches" class="chart-note" aria-live="polite"></p>
+    <div id="schooling-history-chart" class="story-chart"></div>
+    <p class="chart-note">World Bank API observations, 1990–2025. Dots mark reported years. Larger dots mark the same-year spending and schooling observations used in the ranking. The adult no-schooling series ends in 2010. Youth literacy measures a different outcome for ages 15–24 and can offer a later view of how younger cohorts are doing. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <details class="story-evidence"><summary>See values by reporting year</summary><div id="schooling-history-table" class="table-scroll"></div></details>
+  </figure>
+  <div class="article-prose commentary">
+    <p><strong>Removing fees was a common response.</strong> Mozambique and Burundi removed primary school fees in 2005. Eswatini began phasing in free primary education in 2010, and its sector analysis recorded a rise in first-grade entrants that year. Rwanda’s Nine-Year Basic Education program began in 2009 and expanded access to lower secondary school. These reforms targeted barriers facing children still of school age. Yemen’s 2021–2024 education recovery project worked with international partners to help schools keep operating, including through teacher incentives. The project documents activity after the last year of Yemen’s spending series in this extract. <a href="#reference-9" aria-label="Reference 9">[9]</a> <a href="#reference-10" aria-label="Reference 10">[10]</a> <a href="#reference-11" aria-label="Reference 11">[11]</a> <a href="#reference-12" aria-label="Reference 12">[12]</a> <a href="#reference-13" aria-label="Reference 13">[13]</a></p>
+    <p><strong>Spending shares moved in different directions.</strong> In the saved extract, Mozambique rose from 3.86% of GDP in 2005 to 5.25% in 2010 and 5.98% in 2022. Burundi climbed from 2.65% in 2000 to 6.78% in 2010, then reported 4.50% in 2025. Rwanda rose from 3.43% in 2000 to 4.63% in 2010 and was close to that level in 2024. Eswatini fluctuated around 5–7% for much of the period and reported 6.03% in 2024. Yemen reported 9.66% in 2000 and 5.15% in 2008, its latest spending observation in this extract. Only the 2000 spending figure pairs with a no-schooling estimate for Yemen. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <p><strong>The adult measure moves over generations.</strong> All five had a lower no-schooling estimate in 2010 than in 2000. Mozambique went from 77.45% to 68.14%, and Yemen from 70.83% to 57.49%. Eswatini’s estimate first rose in 2005 before dropping to 32.94% in 2010. Those endpoints need not have spending values in both years. When more children attend school and reach age 15, they can gradually bring down the share of people age 15 and older who have never attended. School budgets can therefore benefit future cohorts while adults who missed school decades earlier still count in the measure. The later youth literacy observations are higher than the earliest shown for Mozambique, Burundi, Rwanda and Eswatini, while Yemen has a single observation in 1994. The series cannot establish how much those reforms contributed. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
   </div>
 </section>
 
@@ -153,6 +172,11 @@
     <li id="reference-6">World Bank and UNESCO (2024). <a href="https://documents.worldbank.org/en/publication/documents-reports/documentdetail/099102824144527868"><cite>Education Finance Watch 2024</cite></a>.</li>
     <li id="reference-7">World Bank (2018). <a href="https://digitallibrary.un.org/record/1467431/files/2018E.pdf#page=204"><cite>World Development Report 2018</cite>, Spotlight 6, p. 184</a>.</li>
     <li id="reference-8">Duflo, E. (2001). <a href="https://www.aeaweb.org/articles?id=10.1257%2Faer.91.4.795"><cite>Schooling and Labor Market Consequences of School Construction in Indonesia</cite></a>. <cite>American Economic Review</cite>, 91(4), 795–813.</li>
+    <li id="reference-9">World Bank. <a href="https://documents1.worldbank.org/curated/en/580821468111247286/pdf/450870PUB0Box3101OFFICIAL0USE0ONLY1.pdf#page=159">Mozambique education sector analysis, primary school fee abolition</a>.</li>
+    <li id="reference-10">Republic of Burundi (2007). <a href="https://www.elibrary.imf.org/view/journals/002/2007/046/article-A001-en.xml"><cite>Poverty Reduction Strategy Paper</cite></a>.</li>
+    <li id="reference-11">World Bank (2015). <a href="https://documents1.worldbank.org/curated/en/255161467998828941/pdf/100631-WP-P124629-PUBLIC-Box393238B-Rwanda-Poverty-Assessment-Final.pdf#page=151"><cite>Rwanda Poverty Assessment</cite></a>.</li>
+    <li id="reference-12">Ministry of Education and Training and World Bank. <a href="https://documents1.worldbank.org/curated/en/329331623650791871/pdf/Eswatini-Education-Sector-Analysis.pdf#page=122"><cite>Eswatini Education Sector Analysis Report 2020</cite></a>.</li>
+    <li id="reference-13">UNICEF Yemen. <a href="https://www.unicef.org/yemen/restoring-education-and-learning-project"><cite>The Restoring Education and Learning Project</cite></a>.</li>
   </ol>
 </section>
 </article>
