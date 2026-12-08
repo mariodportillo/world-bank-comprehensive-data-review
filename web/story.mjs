@@ -95,7 +95,7 @@ export function createStory({getData,notebook,world}) {
     const grouped=rows.filter(r=>r.y>=95 && r.y<=100).sort((a,b)=>b.y-a.y||a.name.localeCompare(b.name));
     const individual=rows.filter(r=>r.y<95 || r.y>100);
     for(const r of individual.sort((a,b)=>Number(a.id===selected.youth)-Number(b.id===selected.youth))){const active=!youthGroupSelected && r.id===selected.youth;svg+=`<circle class="chart-point" cx="${x(r.x)}" cy="${y(r.y)}" r="${active?7:notebookMode?6:4}" fill="${featured.has(r.id)?'#0076a3':'#00638b'}" fill-opacity="${featured.has(r.id)?1:.5}" stroke="${active?'#002244':'#ffffff'}" stroke-width="${active?2:.7}" data-story-country="${r.id}" data-story-question="youth" role="button" tabindex="0" aria-pressed="${active}" aria-label="${esc(pointLabel(r,'youth'))}"><title>${esc(pointLabel(r,'youth'))}</title></circle>`;
-      if(notebookMode||active)svg+=text(Math.max(L+16,Math.min(W-R-16,x(r.x))),Math.max(T+13,y(r.y)-13),r.id,'text-anchor="middle" pointer-events="none"');}
+    }
     if(grouped.length){
       const cx=x(avg(grouped)),cy=y(grouped.reduce((sum,r)=>sum+r.y,0)/grouped.length);
       const groupLabel=`95–100% literacy · ${grouped.length} countries`;
@@ -103,6 +103,13 @@ export function createStory({getData,notebook,world}) {
       if(youthGroupSelected){
         $('story-youth-readout').innerHTML=`<p class="eyebrow">Selected group</p><h3>95–100% youth literacy</h3><div class="table-scroll" tabindex="0" role="region" aria-label="Countries with 95–100% youth literacy"><table><caption>${groupLabel}, highest literacy first</caption><thead><tr><th scope="col">Country</th><th scope="col">Youth literacy (%)</th><th scope="col">Education spending (% of GDP)</th><th scope="col">Matched years</th></tr></thead><tbody>${grouped.map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${f(r.y).replace(/^100\.00$/, '100')}</td><td>${f(r.x)}</td><td>${r.years?.join(', ')??'Unavailable in notebook'}</td></tr>`).join('')}</tbody></table></div>`;
       }
+    }
+    const selectedCountry=!youthGroupSelected && individual.find(row=>row.id===selected.youth);
+    if(selectedCountry){
+      const cx=x(selectedCountry.x),cy=y(selectedCountry.y);
+      const placeLeft=cx>W-R-40;
+      const labelX=cx+(placeLeft?-15:15);
+      svg+=text(labelX,cy+4,selectedCountry.id,`data-youth-country-label text-anchor="${placeLeft?'end':'start'}" font-weight="700" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke" pointer-events="none"`);
     }
     target.innerHTML=svg+'</svg>';
     $('youth-axis-note').textContent=`Select the 95–100% dot to see its countries. Its position shows their mean spending and literacy, with equal weight per country. The line and Pearson’s r use all ${rows.length} individual country averages.`;
