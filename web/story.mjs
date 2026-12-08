@@ -220,34 +220,16 @@ export function createStory({getData,notebook,world}) {
       <tbody>${years.map(year=>`<tr><th scope="row">${year}</th>${series.map(metric=>`<td>${f(metric.years.get(year))}</td>`).join('')}<td>${matched.includes(year)?'Yes':'—'}</td></tr>`).join('')}</tbody></table>`;
   }
   function renderSchooling(result){
-    const region=$('schooling-region'),groupFilter=$('schooling-trajectory');
+    const region=$('schooling-region');
     const countries=new Map(getData().countries.map(c=>[c.id,c]));
     if(region.options.length===1){
       const regions=new Map(getData().countries.map(c=>[c.regionId,c.region]));
       for(const [id,name] of [...regions].sort((a,b)=>a[1].localeCompare(b[1])))region.add(new Option(name,id));
     }
-    if(groupFilter.options.length===1)for(const [id,g] of Object.entries(TRAJECTORIES))groupFilter.add(new Option(g.label,id));
-    const inRegion=matrixRows(result).filter(r=>region.value==='all'||countries.get(r.id)?.regionId===region.value);
-    const paths=trajectories(getData(),inRegion.map(r=>r.id));
-    const counts=Object.fromEntries(Object.keys(TRAJECTORIES).map(k=>[k,0]));
-    for(const t of paths.values())counts[t.group]++;
-    $('trajectory-summary').innerHTML=inRegion.length?Object.entries(TRAJECTORIES).map(([id,g])=>
-      `<button type="button" data-trajectory="${id}" aria-pressed="${groupFilter.value===id}" style="--chip:${g.color}"><strong>${counts[id]}</strong> ${esc(g.label)}</button>`).join(''):'';
-    const rows=inRegion.filter(r=>groupFilter.value==='all'||paths.get(r.id)?.group===groupFilter.value);
-    $('rank-status').textContent=rows.length?`${rows.length} ${rows.length===1?'country meets':'countries meet'} these filters. Ranked by the average no-schooling share in matched years, highest first. Select a country to see its history below.`:'No countries meet these filters. Lower a cutoff or choose another region or trajectory.';
-    const selectedHistory=$('schooling-history-country').value;
+    const rows=matrixRows(result).filter(r=>region.value==='all'||countries.get(r.id)?.regionId===region.value);
+    $('rank-status').textContent=rows.length?`${rows.length} ${rows.length===1?'country meets':'countries meet'} these filters. Highest share first.`:'No countries meet these filters. Lower a cutoff or choose another region.';
     $('schooling-ranks').innerHTML=rows.map((r,i)=>{
-      const t=paths.get(r.id),g=TRAJECTORIES[t.group];
-      const from=t.schoolingStart?.[1],to=t.schoolingEnd?.[1];
-      const lo=Math.min(from??r.y,to??r.y),hi=Math.max(from??r.y,to??r.y);
-      const change=t.schoolingChange===null?'Too few estimates':`${t.schoolingStart[0]} ${f(from,1)}% → ${t.schoolingEnd[0]} ${f(to,1)}%`;
-      const decadeMax=Math.max(12,...t.decades.map(d=>d.mean??0));
-      const spark=t.decades.map(d=>`<i title="${d.label}: ${d.n?`${f(d.mean)}% of GDP (${d.n} ${d.n===1?'year':'years'})`:'not reported'}" class="${d.n?'':'empty'}" style="height:${d.n?Math.max(8,d.mean/decadeMax*100):22}%"></i>`).join('');
-      const label=`${r.name}. ${g.label}. No schooling ${change}. Average in matched years ${f(r.y,1)}%. Spending by decade: ${t.decades.map(d=>`${d.label} ${d.n?f(d.mean)+'%':'not reported'}`).join(', ')}.`;
-      return `<button type="button" class="rank-row" role="listitem" data-history-country="${r.id}" aria-pressed="${r.id===selectedHistory}" aria-label="${esc(label)}" title="${esc(label)}">
-        <span class="rank-name"><small>${i+1}</small><span>${esc(r.name)}<em class="trajectory-chip" style="--chip:${g.color}">${esc(g.label)}</em></span></span>
-        <span class="rank-track"><span class="rank-change" style="left:${lo}%;width:${hi-lo}%;--chip:${g.color}"></span>${from!=null&&to!=null?`<span class="rank-from" style="left:${from}%"></span>`:''}<span class="rank-to" style="left:${to??r.y}%;--chip:${g.color}"></span><b style="left:${hi}%" class="${hi>70?'near-end':''}">${esc(change)}</b></span>
-        <span class="rank-spend"><span class="decade-spark" aria-hidden="true">${spark}</span><small>${t.spendingChange===null?'—':`${t.spendingChange>0?'+':''}${f(t.spendingChange,1)} pts`}</small></span></button>`;
+      return `<div class="rank-row" role="listitem"><span class="rank-name"><small>${i+1}</small>${esc(r.name)}</span><span class="rank-track"><span class="rank-stem" style="width:${r.y}%"><i></i></span><b style="left:${r.y}%" class="${r.y>82?'near-end':''}">${f(r.y,1)}%</b></span><span class="rank-spend">${f(r.x)}%</span></div>`;
     }).join('');
   }
   function select(q,id,keyboard=false){
@@ -272,11 +254,8 @@ export function createStory({getData,notebook,world}) {
     chapter.addEventListener('click',choose);chapter.addEventListener('keydown',choose);
   });
   for(const id of ['story-spending','story-schooling'])$(id).addEventListener('input',()=>{options.spending=Number($('story-spending').value);options.noSchool=Number($('story-schooling').value);persist();render();});
-  $('schooling-history-country').addEventListener('change',()=>{renderSchoolingHistory();renderSchooling(results.noSchool);});
+  $('schooling-history-country').addEventListener('change',renderSchoolingHistory);
   $('schooling-region').addEventListener('change',()=>renderSchooling(results.noSchool));
-  $('schooling-trajectory').addEventListener('change',()=>renderSchooling(results.noSchool));
-  $('trajectory-summary').addEventListener('click',e=>{const b=e.target.closest('[data-trajectory]');if(!b)return;const g=$('schooling-trajectory');g.value=g.value===b.dataset.trajectory?'all':b.dataset.trajectory;renderSchooling(results.noSchool);});
-  $('schooling-ranks').addEventListener('click',e=>{const row=e.target.closest('[data-history-country]');if(!row)return;const select=$('schooling-history-country');syncHistoryOptions();select.value=row.dataset.historyCountry;renderSchoolingHistory();renderSchooling(results.noSchool);$('schooling-history-figure').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
   $('adult-sort').addEventListener('change',()=>renderBars(results.adult));$('youth-full-scale').addEventListener('change',()=>renderScatter(results.youth));
   document.querySelectorAll('[data-story-csv]').forEach(button=>button.addEventListener('click',()=>{const q=button.dataset.storyCsv,result=results[q];if(options.basis==='notebook'){const rows=notebook.tables[q],columns=Object.keys(rows[0]);download(`notebook-${q}-original.csv`,savedRowsCSV(columns,rows.map(r=>columns.map(c=>r[c]))));}else{const rows=q==='noSchool'?result.rows:result.featured;download(`api-${q}-story.csv`,savedRowsCSV(['country','iso3','spending_pct_GDP','outcome_pct','matched_years','adult_literacy_context','adult_context_years','retrieved_at'],rows.map(r=>[r.name,r.id,r.x,r.y,r.years.join(';'),r.adult,r.adultYears.join(';'),getData().retrievedAt])));}}));
   countryMap=createCountryMap({world,getData,getOptions:()=>options,notebook,onSelect:(q,id)=>select(q,id),onThresholds:(spending,noSchool)=>{options.spending=spending;options.noSchool=noSchool;persist();render();}});

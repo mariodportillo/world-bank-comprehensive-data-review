@@ -5,7 +5,7 @@
 <meta name="description" content="Investigate education spending, literacy, and schooling through linked country comparisons and transparent World Bank data.">
 <meta name="theme-color" content="#002244">
 <title>Education spending and the literacy divide · World Bank Comprehensive Data Review</title>
-<link rel="stylesheet" href="./research.css?v=trajectories"><script type="module" src="./research-app.mjs?v=trajectories"></script>
+<link rel="stylesheet" href="./research.css?v=list-revert"><script type="module" src="./research-app.mjs?v=list-revert"></script>
 </head>
 <body>
 <a class="skip" href="#research">Skip to article</a>
@@ -107,7 +107,7 @@
 <section class="story-chapter" id="chapter-noSchool" aria-labelledby="story-noSchool-title">
   <div class="article-prose">
     <h2 id="story-noSchool-title">Who never went to school?</h2>
-    <p>Return to the historical schooling data from the map. Start with spending above 4% of GDP and no formal schooling above 10%, then raise either cutoff to see which countries stay on the list. Two questions guide this chapter. What do countries that spend heavily but still have many adults without schooling have in common? And which of them kept investing as that gap closed? Use the four trajectory groups to filter the list.</p>
+    <p>Return to the historical schooling data from the map. Start with spending above 4% of GDP and no formal schooling above 10%, then raise either cutoff to see which countries stay on the list. Two questions guide this chapter. What do countries that spend heavily but still have many adults without schooling have in common? And which of them kept investing as that gap closed?</p>
   </div>
   <figure class="story-visual">
     <figcaption>
@@ -118,10 +118,10 @@
       <label for="story-spending">Spending above <output id="story-spending-value">4</output>% of GDP<input id="story-spending" type="range" min="0" max="12" step="0.5" value="4"></label>
       <label for="story-schooling">No formal schooling above <output id="story-schooling-value">10</output>% of people age 15+<input id="story-schooling" type="range" min="0" max="80" step="5" value="10"></label>
     </div>
-    <div class="rank-tools"><label>Region <select id="schooling-region"><option value="all">All regions</option></select></label><label>Trajectory <select id="schooling-trajectory"><option value="all">All trajectories</option></select></label></div>
-    <div id="trajectory-summary" class="trajectory-summary" role="group" aria-label="Filter by trajectory"></div>
+    <div class="rank-tools"><label>Region <select id="schooling-region"><option value="all">All regions</option></select></label>
+</div>
     <p id="rank-status" class="chart-note" role="status"></p>
-    <div class="rank-head"><span>Country and trajectory</span><div>People age 15+ with no formal schooling, <span class="rank-key-from" aria-hidden="true"></span> first estimate since 1990 → <span class="rank-key-to" aria-hidden="true"></span> 2010<div class="rank-axis"><span>0%</span><span>50%</span><span>100%</span></div></div><span>Spending by decade<br><small>1990s–2020s, change</small></span></div>
+    <div class="rank-head"><span>Country</span><div>People age 15+ with no formal schooling<div class="rank-axis"><span>0%</span><span>50%</span><span>100%</span></div></div><span>Spending<br>(% of GDP)</span></div>
     <div id="schooling-ranks" class="rank-scroll" role="list" aria-label="Countries ranked by share with no formal schooling"></div>
     <details class="story-evidence"><summary>Inspect the complete source result</summary><div id="story-noSchool-evidence" class="table-scroll"></div><button type="button" class="text-button" data-story-csv="noSchool">Download these source results ↓</button></details>
   </figure>
@@ -130,7 +130,7 @@
     <p id="story-noSchool-finding" class="story-finding"></p>
     <p id="story-noSchool-caution" class="chapter-caution"></p>
     <h3>Who kept investing, and who did not</h3>
-    <p>Each row now shows two trajectories. The line on the left traces the share of people age 15 and older with no formal schooling, from the first Barro–Lee estimate since 1990 to the last one in 2010. The small bars on the right show average education spending in each decade from the 1990s to the 2020s. Hatched bars mark decades with no reported spending. A country counts as raising spending if its latest decade averaged at least 0.5 percentage points of GDP more than its earliest. The gap counts as closing if the no-schooling share fell by at least 5 points. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <p>To see which of these countries kept investing, we compared two trends for each one. The first is the change in the share of people age 15 and older with no formal schooling, from the first Barro–Lee estimate since 1990 to the last one in 2010. The second is the change in average education spending from the earliest decade with reported spending to the latest, between the 1990s and the 2020s. A country counts as raising spending if its latest decade averaged at least 0.5 percentage points of GDP more than its earliest. The gap counts as closing if the no-schooling share fell by at least 5 points. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
     <p>At the default cutoffs, 21 countries make the list, and they split into four groups.</p>
     <ul>
       <li><strong>Raised spending as the gap closed (9).</strong> Mozambique, Burundi, Rwanda, Tanzania, Algeria, Tunisia, Botswana, Brazil and South Africa. Mozambique made the largest move, from an average of 2.22% of GDP in the 1990s to 6.16% in the 2020s. Tanzania doubled its share, from 1.60% to 3.20%.</li>
@@ -143,7 +143,7 @@
     <p><strong>Small economies and many children.</strong> A large share of a small economy can still be very little money for each child. UNESCO’s 2019 <cite>Global Education Monitoring Report</cite> found that low-income countries accounted for 0.5% of global education spending, against 65% for high-income countries, although the two groups had roughly equal numbers of school-age children. In 2010, children under 15 made up 45.8% of Mozambique’s population, 45.1% of Burundi’s, 43.5% of Yemen’s and 42.4% of Rwanda’s. Rwanda’s share has since fallen to 37.7% and Eswatini’s to 33.4%. Mozambique and Burundi remain near 45%. <a href="#reference-18" aria-label="Reference 18">[18]</a> <a href="#reference-19" aria-label="Reference 19">[19]</a></p>
     <p><strong>Conflict interrupted schooling.</strong> Mozambique’s civil war ended in 1992, and its no-schooling estimate peaked at 79.0% in 1995. During Burundi’s civil war, primary completion fell from 48.0% in 1993 to 24.6% in 2000. Yemen had the steepest decline of the five, from 84.0% in 1990 to 57.5% in 2010, but war after 2015 has reversed much of that progress, as described below. <a href="#reference-1" aria-label="Reference 1">[1]</a> <a href="#reference-18" aria-label="Reference 18">[18]</a></p>
     <p><strong>Budgets relied on donors.</strong> In Burundi, donor aid funded an average of 83% of investment in basic education through the Education Common Fund. When budget support was suspended, that funding fell by 30% in 2015 and by 69% in 2016. A high spending share can therefore depend on decisions made outside the country. <a href="#reference-20" aria-label="Reference 20">[20]</a></p>
-    <p><strong>The five highest no-schooling shares.</strong> Mozambique, Yemen, Burundi, Rwanda and Eswatini top the ranking among countries averaging more than 4% of GDP in education spending. The ranking uses only years with both measures. These five case studies stay fixed when you change the cutoffs above. Select any row to open its history in the chart below. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <p><strong>The five highest no-schooling shares.</strong> Mozambique, Yemen, Burundi, Rwanda and Eswatini top the ranking among countries averaging more than 4% of GDP in education spending. The ranking uses only years with both measures. These five case studies stay fixed when you change the cutoffs above. The country menu in the chart below also lists every other country above both cutoffs. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
   </div>
   <figure class="story-visual" id="schooling-history-figure">
     <figcaption><h3>Education spending and schooling over time</h3></figcaption>
