@@ -306,3 +306,14 @@ main, footer {
 #youth-fit.has-fit::before{content:"";display:inline-block;width:2.5rem;border-top:3px dashed #002244;margin-right:.6rem;vertical-align:middle}
 
 .map-country-card .country-values > :only-child { grid-column: 1 / -1; }
+
+.schooling-history-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.25rem;
+  margin: .75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.schooling-history-legend li { display: flex; align-items: center; gap: .45rem; }
+.schooling-history-legend span { width: 1.5rem; border-top: 3px solid currentColor; }

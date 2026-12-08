@@ -5,7 +5,7 @@
 <meta name="description" content="Investigate education spending, literacy, and schooling through linked country comparisons and transparent World Bank data.">
 <meta name="theme-color" content="#002244">
 <title>Education spending and the literacy divide · World Bank Comprehensive Data Review</title>
-<link rel="stylesheet" href="./research.css?v=shared-article-width"><script type="module" src="./research-app.mjs?v=schooling-history"></script>
+<link rel="stylesheet" href="./research.css?v=schooling-lines"><script type="module" src="./research-app.mjs?v=schooling-lines"></script>
 </head>
 <body>
 <a class="skip" href="#research">Skip to article</a>
@@ -142,8 +142,9 @@
       </select>
     </label>
     <p id="schooling-history-matches" class="chart-note" aria-live="polite"></p>
+    <ul id="schooling-history-legend" class="schooling-history-legend chart-note" aria-label="Line colors"></ul>
     <div id="schooling-history-chart" class="story-chart"></div>
-    <p class="chart-note">World Bank API observations, 1990–2025. Dots mark reported years. Larger dots mark the same-year spending and schooling observations used in the ranking. The adult no-schooling series ends in 2010. Youth literacy measures a different outcome for ages 15–24 and can offer a later view of how younger cohorts are doing. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
+    <p class="chart-note">World Bank API observations, 1990–2025. Dots mark reported years. Lines connect observations across years with gaps in reporting. Larger dots mark the same-year spending and schooling observations used in the ranking. The adult no-schooling series ends in 2010. Youth literacy measures a different outcome for ages 15–24 and can offer a later view of how younger cohorts are doing. <a href="#reference-1" aria-label="Reference 1">[1]</a></p>
     <details class="story-evidence"><summary>See values by reporting year</summary><div id="schooling-history-table" class="table-scroll"></div></details>
   </figure>
   <div class="article-prose commentary">

@@ -131,9 +131,9 @@ export function createStory({getData,notebook,world}) {
     const name=country.selectedOptions[0].textContent;
     const data=getData();
     const series=[
-      {key:'spending',title:'Education spending (% of GDP)',color:'#006289',max:12},
-      {key:'noSchool',title:'People age 15+ with no formal schooling (%)',color:'#002244',max:100},
-      {key:'youth',title:'Youth literacy, ages 15–24 (%)',color:'#0076a3',max:100}
+      {key:'spending',label:'Education spending',title:'Education spending (% of GDP)',color:'#005a9c',max:12},
+      {key:'noSchool',label:'No formal schooling',title:'People age 15+ with no formal schooling (%)',color:'#a34512',max:100},
+      {key:'youth',label:'Youth literacy',title:'Youth literacy, ages 15–24 (%)',color:'#087855',max:100}
     ].map(metric=>({...metric,years:indexMetric(data.metrics[metric.key]).get(country.value)??new Map()}));
     const [spending,schooling]=series;
     const years=[...new Set(series.flatMap(metric=>[...metric.years.keys()]))].sort((a,b)=>a-b);
@@ -143,6 +143,9 @@ export function createStory({getData,notebook,world}) {
       ? `Years used in the ranking for ${name}: ${pairs.join(' · ')}.`
       : `No matched spending and no-schooling observations since 2000 for ${name}.`;
 
+    $('schooling-history-legend').innerHTML=series.map(metric=>
+      `<li><span aria-hidden="true" style="color:${metric.color}"></span>${metric.label}</li>`
+    ).join('');
     const chart=$('schooling-history-chart');
     const width=Math.max(250,chart.clientWidth||600);
     const left=45,right=20,panelHeight=112,height=series.length*panelHeight+27;
@@ -157,7 +160,12 @@ export function createStory({getData,notebook,world}) {
         svg+=`<line x1="${left}" x2="${width-right}" y1="${y(tick)}" y2="${y(tick)}" stroke="#d6e1e7"/>`;
         svg+=text(left-7,y(tick)+4,`${tick}%`,'text-anchor="end"');
       }
-      for(const [year,value] of metric.years){
+      const observations=[...metric.years].sort(([a],[b])=>a-b);
+      if(observations.length>1){
+        const points=observations.map(([year,value])=>`${x(year)},${y(value)}`).join(' ');
+        svg+=`<polyline points="${points}" fill="none" stroke="${metric.color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      }
+      for(const [year,value] of observations){
         const paired=metric.key!=='youth'&&matched.includes(year);
         svg+=`<circle cx="${x(year)}" cy="${y(value)}" r="${paired?5:3.5}" fill="${metric.color}" stroke="${paired?'#002244':'white'}"><title>${year} · ${f(value)}%${paired?' · Included in ranking':''}</title></circle>`;
       }
