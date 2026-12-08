@@ -131,9 +131,9 @@ export function createStory({getData,notebook,world}) {
     const name=country.selectedOptions[0].textContent;
     const data=getData();
     const series=[
-      {key:'spending',label:'Education spending',title:'Education spending (% of GDP)',color:'#005a9c',max:12},
-      {key:'noSchool',label:'No formal schooling',title:'People age 15+ with no formal schooling (%)',color:'#a34512',max:100},
-      {key:'youth',label:'Youth literacy',title:'Youth literacy, ages 15–24 (%)',color:'#087855',max:100}
+      {key:'spending',title:'Education spending (% of GDP)',color:'#005a9c'},
+      {key:'noSchool',title:'People age 15+ with no formal schooling (%)',color:'#a34512'},
+      {key:'youth',title:'Youth literacy, ages 15–24 (%)',color:'#087855'}
     ].map(metric=>({...metric,years:indexMetric(data.metrics[metric.key]).get(country.value)??new Map()}));
     const [spending,schooling]=series;
     const years=[...new Set(series.flatMap(metric=>[...metric.years.keys()]))].sort((a,b)=>a-b);
@@ -144,22 +144,23 @@ export function createStory({getData,notebook,world}) {
       : `No matched spending and no-schooling observations since 2000 for ${name}.`;
 
     $('schooling-history-legend').innerHTML=series.map(metric=>
-      `<li><span aria-hidden="true" style="color:${metric.color}"></span>${metric.label}</li>`
-    ).join('');
+      `<li><span aria-hidden="true" style="color:${metric.color}"></span>${metric.title}</li>`
+    ).join('')+'<li><span class="shared-year-key" aria-hidden="true"></span>Two or more measures reported</li>';
     const chart=$('schooling-history-chart');
     const width=Math.max(250,chart.clientWidth||600);
-    const left=45,right=20,panelHeight=112,height=series.length*panelHeight+27;
+    const height=380,left=48,right=20,top=18,bottom=height-52;
     const x=year=>left+(year-1990)/35*(width-left-right);
-    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Reported spending, adult no schooling, and youth literacy over time for ${esc(name)}. Exact values are in the reporting-year table below.">`;
-    series.forEach((metric,i)=>{
-      const top=i*panelHeight+28,bottom=top+65;
-      const max=Math.max(metric.max,Math.ceil(Math.max(...metric.years.values())/2)*2);
-      const y=value=>bottom-value/max*65;
-      svg+=text(left,top-10,metric.title,'font-weight="700"');
-      for(const tick of [0,max/2,max]){
-        svg+=`<line x1="${left}" x2="${width-right}" y1="${y(tick)}" y2="${y(tick)}" stroke="#d6e1e7"/>`;
-        svg+=text(left-7,y(tick)+4,`${tick}%`,'text-anchor="end"');
-      }
+    const y=value=>bottom-value/100*(bottom-top);
+    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Reported spending, adult no schooling, and youth literacy over time for ${esc(name)}. Dotted guides mark shared reporting years. Exact values are in the reporting-year table below.">`;
+    for(const tick of [0,25,50,75,100]){
+      svg+=`<line x1="${left}" x2="${width-right}" y1="${y(tick)}" y2="${y(tick)}" stroke="#d6e1e7"/>`;
+      svg+=text(left-7,y(tick)+4,`${tick}%`,'text-anchor="end"');
+    }
+    for(const year of years){
+      if(series.filter(metric=>metric.years.has(year)).length<2)continue;
+      svg+=`<line data-shared-year="${year}" x1="${x(year)}" x2="${x(year)}" y1="${top}" y2="${bottom}" stroke="#607787" stroke-dasharray="2 4"/>`;
+    }
+    for(const metric of series){
       const observations=[...metric.years].sort(([a],[b])=>a-b);
       if(observations.length>1){
         const points=observations.map(([year,value])=>`${x(year)},${y(value)}`).join(' ');
@@ -169,8 +170,13 @@ export function createStory({getData,notebook,world}) {
         const paired=metric.key!=='youth'&&matched.includes(year);
         svg+=`<circle cx="${x(year)}" cy="${y(value)}" r="${paired?5:3.5}" fill="${metric.color}" stroke="${paired?'#002244':'white'}"><title>${year} · ${f(value)}%${paired?' · Included in ranking':''}</title></circle>`;
       }
-    });
-    for(const year of [1990,2000,2010,2020,2025])svg+=text(x(year),height-13,year,'text-anchor="middle"');
+    }
+    for(let year=1990;year<=2025;year++){
+      const px=x(year);
+      const showLabel=width>=760||year%5===0;
+      svg+=`<line data-year-tick="${year}" x1="${px}" x2="${px}" y1="${bottom}" y2="${bottom+(showLabel?6:3)}" stroke="#607787"/>`;
+      if(showLabel)svg+=text(px,bottom+12,year,`text-anchor="end" transform="rotate(-55 ${px} ${bottom+12})"`);
+    }
     chart.innerHTML=svg+'</svg>';
     $('schooling-history-table').innerHTML=`<table><caption class="sr-only">${esc(name)} reporting years. A dash means no observation was reported.</caption>
       <thead><tr><th scope="col">Year</th>${series.map(metric=>`<th scope="col">${metric.title}</th>`).join('')}<th scope="col">Used in ranking</th></tr></thead>

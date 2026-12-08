@@ -317,3 +317,5 @@ main, footer {
 }
 .schooling-history-legend li { display: flex; align-items: center; gap: .45rem; }
 .schooling-history-legend span { width: 1.5rem; border-top: 3px solid currentColor; }
+
+.schooling-history-legend .shared-year-key { border-top: 2px dotted #607787; }
