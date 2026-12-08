@@ -14,11 +14,15 @@
 <header class="article-header">
   <p class="publication">World Bank Comprehensive Data Review</p>
   <h1>Education spending and the literacy divide</h1>
-  <p class="standfirst">How closely do education budgets track literacy and access to schooling? Explore matched reporting years from the World Bank API.</p>
+  <p class="standfirst">Countries that spend a larger share of their economy on education tend to have higher literacy rates. The averages hide how far apart the budgets can be when literacy is nearly the same.</p>
   <p class="byline">By <strong>Mario Portillo</strong></p>
 </header>
 
 <section id="geography" aria-labelledby="map-heading">
+  <div class="article-prose">
+    <p>In the World Bank extract used for this article, about seven in ten people age 15 and older had no formal schooling in both Mozambique and Yemen. Yet government education spending averaged 4.55% of GDP in Mozambique and 9.66% in Yemen. Mozambique’s comparison uses 2005 and 2010. Yemen’s uses 2000 alone.</p>
+    <p>Find both countries on the map and switch the color from schooling to spending. The two measures tell different parts of the story. A national budget covers a particular year, while the adults counted that year may have gone to school decades earlier.</p>
+  </div>
   <figure class="map-figure" aria-labelledby="map-heading">
     <figcaption class="map-description">
       <h2 id="map-heading">Where education spending and missed schooling overlap</h2>
@@ -52,16 +56,14 @@
     </details>
   </figure>
   <div class="article-prose commentary" data-commentary="geography">
-    <!-- Add or edit the map commentary here. -->
-    <p>Yemen illustrates what the map captures. In the notebook, education spending averaged 8.01% of GDP, yet 82.22% of adults had never attended school. Adults carry their schooling histories for decades. A budget reaches students in a particular year.</p>
-    <p>Literacy offers another way to examine that difference. Start with young people, whose school years are closer together, then widen the lens to include older adults.</p>
+    <p>Does the link with spending look tighter among young people, whose schooling generally happened more recently? The literacy data give us a way to ask.</p>
   </div>
 </section>
 
 <section class="story-chapter" id="chapter-youth" aria-labelledby="story-youth-title">
   <div class="article-prose">
-    <h2 id="story-youth-title">Youth literacy at the top of the ranking</h2>
-    <p>At the top of the notebook’s ranking, five countries reached nearly universal literacy among 15- to 24-year-olds. Their budgets tell a more varied story.</p>
+    <h2 id="story-youth-title">Near-universal youth literacy, very different budgets</h2>
+    <p>San Marino and Tuvalu both reported youth literacy at about 100% in 2022. In that same year, education spending was 2.90% of GDP in San Marino and 13.76% in Tuvalu. In the World Bank API view, select the 95–100% dot to see where these two countries sit among the other high-literacy countries.</p>
   </div>
   <figure class="story-visual">
     <figcaption><h3 id="story-youth-chart-title">How the five leaders compare</h3><p class="chart-note" id="story-youth-scope"></p></figcaption>
@@ -77,8 +79,8 @@
 
 <section class="story-chapter" id="chapter-adult" aria-labelledby="story-adult-title">
   <div class="article-prose">
-    <h2 id="story-adult-title">Literacy across generations</h2>
-    <p>The adult measure covers everyone aged 15 and older. Its lowest-ranked countries offer a view of educational access across many generations.</p>
+    <h2 id="story-adult-title">A wider age range brings older schooling histories into view</h2>
+    <p>Adult literacy covers everyone age 15 and older, including the young people in the previous chart. Sort the bars by spending and compare Senegal with the Central African Republic. In the saved API extract, adult literacy averaged about 46% in both. Senegal spent 4.87% of GDP on education, almost three times the Central African Republic’s 1.69%.</p>
   </div>
   <figure class="story-visual">
     <figcaption><h3>Ten countries, two measures</h3><p class="chart-note" id="story-adult-scope"></p></figcaption>
@@ -95,7 +97,7 @@
 <section class="story-chapter" id="chapter-noSchool" aria-labelledby="story-noSchool-title">
   <div class="article-prose">
     <h2 id="story-noSchool-title">Who never went to school?</h2>
-    <p>Where did substantial education spending coexist with a large share of people age 15+ who had no formal schooling? Choose a region and adjust the two cutoffs. Longer lines show where a larger share of people age 15+ had no formal schooling.</p>
+    <p>Return to the historical schooling data from the map. Start with spending above 4% of GDP and no formal schooling above 10%, then raise either cutoff to see which countries stay on the list. The lines show the share of people age 15 and older who had no formal schooling.</p>
   </div>
   <figure class="story-visual">
     <figcaption>
@@ -117,13 +119,13 @@
     <!-- Add or edit the noSchool commentary here. The paragraphs with IDs follow the selected source. -->
     <p id="story-noSchool-finding" class="story-finding"></p>
     <p id="story-noSchool-caution" class="chapter-caution"></p>
-    <p>School attendance and literacy measure different experiences. These averages leave open how income, population age and the timing of public investment shaped each outcome.</p>
+    <p>Each API comparison pairs spending and the outcome within the same reporting year, then averages those pairs by country. The years can differ across countries, as they do for Mozambique and Yemen. The spending measure is a share of GDP, so it leaves open how much money schools had per student.</p>
   </div>
 </section>
 
 <section class="article-prose conclusion">
   <h2>What the budget leaves open</h2>
-  <p>Education spending showed a modest positive correlation with both youth and adult literacy across countries. The country comparisons give those numbers context. Similar literacy rates can accompany different budgets, and spending today can coexist with the effects of missed schooling years ago.</p>
+  <p>Across countries, education spending showed a modest positive correlation with both youth and adult literacy. San Marino and Tuvalu show how wide the gap in spending can be at the same literacy level. Mozambique and Yemen show how a year’s spending can sit alongside the effects of schooling missed decades before. To understand how a budget shapes literacy, we would need to follow what it paid for and which students it reached.</p>
 <p class="chart-note">Data source · <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation">World Bank Indicators API</a> (World Development Indicators and Education Statistics).</p>
 </section>
 </article>
