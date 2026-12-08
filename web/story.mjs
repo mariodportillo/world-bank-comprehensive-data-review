@@ -178,18 +178,25 @@ export function createStory({getData,notebook,world}) {
     const height=400,left=narrow?38:48,right=narrow?38:52,top=30,bottom=height-56;
     const x=year=>left+(year-1990)/35*(width-left-right);
     const y=value=>bottom-value/100*(bottom-top);
-    const spendMax=Math.max(12,Math.ceil(Math.max(0,...spending.years.values())/4)*4);
+    // Ten aligned intervals on both axes: 10 points of the left scale = 1 (or 2) points of GDP on the right.
+    const spendMax=Math.max(0,...spending.years.values())<=10?10:20,ticks=10;
     const ySpend=value=>bottom-value/spendMax*(bottom-top);
     const yFor=metric=>metric.axis==='right'?ySpend:y;
     let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Reported spending, adult no schooling, and youth literacy over time for ${esc(name)} on one chart. Spending uses the right axis. Dotted guides mark years with two or more reported measures. Exact values are in the reporting-year table below.">`;
     svg+=text(left-(narrow?34:44),14,'Share of people (%)','font-weight="700"');
     svg+=`<text x="${width-2}" y="14" fill="#005a9c" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" text-anchor="end">Spending (% of GDP)</text>`;
-    for(let i=0;i<=4;i++){
-      const tick=i*25,py=y(tick);
-      svg+=`<line x1="${left}" x2="${width-right}" y1="${py}" y2="${py}" stroke="#d6e1e7"/>`;
+    for(let i=0;i<=ticks;i++){
+      const tick=i*100/ticks,py=y(tick),spend=spendMax*i/ticks;
+      svg+=`<line x1="${left}" x2="${width-right}" y1="${py}" y2="${py}" stroke="${i%5===0?'#c3d2db':'#e4ecf0'}"/>`;
+      svg+=`<line x1="${left-4}" x2="${left}" y1="${py}" y2="${py}" stroke="#607787"/><line x1="${width-right}" x2="${width-right+4}" y1="${py}" y2="${py}" stroke="#005a9c"/>`;
       svg+=text(left-7,py+4,`${tick}%`,'text-anchor="end"');
-      svg+=`<text x="${width-right+7}" y="${py+4}" fill="#005a9c" font-family="Arial, Helvetica, sans-serif" font-size="11">${f(spendMax*i/4,spendMax%4?1:0)}%</text>`;
+      svg+=`<text x="${width-right+7}" y="${py+4}" fill="#005a9c" font-family="Arial, Helvetica, sans-serif" font-size="11">${f(spend,0)}%</text>`;
     }
+    for(let i=0;i<ticks;i++){
+      const py=y((i+.5)*100/ticks);
+      svg+=`<line x1="${left-2}" x2="${left}" y1="${py}" y2="${py}" stroke="#607787"/><line x1="${width-right}" x2="${width-right+2}" y1="${py}" y2="${py}" stroke="#005a9c"/>`;
+    }
+    svg+=`<line x1="${left}" x2="${left}" y1="${top}" y2="${bottom}" stroke="#607787"/><line x1="${width-right}" x2="${width-right}" y1="${top}" y2="${bottom}" stroke="#005a9c" stroke-width="1.5"/>`;
     for(const year of years){
       const reported=series.filter(metric=>metric.years.has(year));
       if(reported.length<2)continue;
