@@ -19,9 +19,9 @@ main, footer {
   margin-inline: auto;
   padding-inline: 0;
 }
-.article-header, .article-prose {
-  width: min(100%, 672px);
-  margin-inline: auto;
+.article-header, .article-prose, .story-visual {
+  width: 100%;
+  margin-inline: 0;
 }
 .article-header { padding: clamp(40px, 4.5vw, 64px) 0 32px; }
 .publication {
@@ -87,8 +87,7 @@ main, footer {
 .commentary { margin-block: 30px; }
 .story-chapter { padding-top: clamp(44px, 6vw, 76px); }
 .story-visual {
-  max-width: 930px;
-  margin: 24px auto 0;
+  margin: 24px 0 0;
   padding-block: 18px;
   border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--line);
@@ -117,16 +116,11 @@ main, footer {
 /* Desktop article and evidence panels follow the same vertical reading order. */
 @media (min-width: 761px) {
   main, footer { width: min(1680px, 89%); }
-  .article-header, .article-prose, .story-visual {
-    margin-inline: 0;
-    max-width: none;
-    width: 100%;
-  }
   .article-header { padding-block: clamp(30px, 3vw, 54px) 30px; }
   .article-header h1 { font-size: clamp(44px, 4.3vw, 80px); margin-bottom: 16px; }
   .publication { margin-bottom: 14px; }
-  .standfirst { max-width: 76ch; font-size: clamp(18px, 1.25vw, 22px); }
-  .article-prose > p, .method-list p { max-width: 74ch; }
+  .standfirst { font-size: clamp(18px, 1.25vw, 22px); }
+  .method-list p { max-width: 74ch; }
   .country-map svg { max-height: clamp(395.2px, 53.04vh, 728px); }
   .map-options, .analysis-grid, .country-panel, .notebook-section, .methods-section {
     grid-template-columns: minmax(0, 1fr);
