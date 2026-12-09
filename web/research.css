@@ -103,7 +103,7 @@ main, footer {
 .appendix .method-list p, .appendix .notebook-section > div > p:not(.eyebrow) { font-size: 14px; }
 /* Desktop article and evidence panels follow the same vertical reading order. */
 @media (min-width: 761px) {
-  main, footer { width: min(1680px, 89%); }
+  main, footer { width: min(1640px, 86%); }
   .article-header { padding-block: clamp(30px, 3vw, 54px) 30px; }
   .article-header h1 { font-size: clamp(44px, 4.3vw, 80px); margin-bottom: 16px; }
   .standfirst { font-size: clamp(18px, 1.25vw, 22px); }
@@ -130,7 +130,7 @@ main, footer {
   .method-list, .notebook-results { max-width: 78ch; }
 }
 @media (max-width: 760px) {
-  main, footer { width: calc(100% - 36px); }
+  main, footer { width: calc(100% - 44px); }
   .article-header { padding: 34px 0 26px; }
   .article-header h1 { letter-spacing: -.045em; }
   .map-description { padding-block: 12px; }
