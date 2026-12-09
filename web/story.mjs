@@ -53,7 +53,8 @@ export function createStory({getData,notebook,world}) {
     $('story-youth-caution').textContent=archived?'The five literacy averages differ by only 0.11 percentage points. The magnified axis makes that small difference visible; switch to the full scale to see its size.':'Matched-year averages can rest on a single observation. Inspect the reporting years before drawing comparisons.';
     $('story-adult-finding').textContent=archived?`Somalia has the lowest saved adult-literacy average, 5.40%, alongside education spending of 1.23% of GDP. Across the bottom ten, average spending is ${f(avg(adult.rows),3)}% of GDP.`:`${low.name} has the lowest matched-period average in this API sample: ${f(low.y)}% adult literacy, paired with ${f(low.x)}% of GDP in spending across ${low.n} matched years.`;
     $('story-adult-correlation').textContent=`Pearson r = ${f(adult.r,4)} · ${adult.correlationN} ${archived?'country-code groups in the original adult-literacy correlation query.':'countries with matched data.'}`;
-    $('story-adult-caution').textContent=archived?'The notebook’s two selected groups average 4.700% and 2.369% of GDP in spending. They involve different countries and age groups; this is a descriptive comparison, not an estimate of spending’s effect.':'Missing countries are not assigned a zero literacy rate.';
+    $('story-adult-caution').textContent=archived?'The notebook’s two selected groups average 4.700% and 2.369% of GDP in spending. They involve different countries and age groups; this is a descriptive comparison, not an estimate of spending’s effect.':'';
+    $('story-adult-caution').hidden=!archived;
     const schooling=results.noSchool;
     $('story-spending').value=options.spending;$('story-schooling').value=options.noSchool;
     $('story-spending-value').textContent=f(options.spending,options.spending%1?1:0);$('story-schooling-value').textContent=f(options.noSchool,0);
