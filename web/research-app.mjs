@@ -1,6 +1,6 @@
 import {indexMetric} from './analysis.mjs';
 import {createWorldBankClient} from './world-bank.mjs';
-import {createStory} from './story.mjs?v=regions';
+import {createStory} from './story.mjs?v=narrative-edits';
 
 const $=id=>document.getElementById(id);
 const client=createWorldBankClient({perPage:10000});
