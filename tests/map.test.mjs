@@ -75,3 +75,23 @@ test('pinch zoom keeps the point under the fingers and supports moving the midpo
  assert.deepEqual(zoomMapView(view,2,[.25,.75],[.5,.5]),[250,260,250,130]);
  assert.deepEqual(zoomMapView(view,.5,[.25,.75]),WORLD_VIEW);
 });
+
+import {CLUSTERS,readRegionOptions,regionalValues,clusterIds,clusterSummary} from '../web/map-regions.mjs';
+import {readFileSync as readRegionsFile} from 'node:fs';
+test('regional map options default to the cutoff view and validate cluster and year',()=>{
+  assert.deepEqual(readRegionOptions(''),{view:'cutoffs',cluster:'all',year:2010});
+  assert.deepEqual(readRegionOptions('?mapView=regions&mapCluster=west&mapYear=1995'),{view:'regions',cluster:'west',year:1995});
+  assert.deepEqual(readRegionOptions('?mapView=x&mapCluster=nowhere&mapYear=2011'),{view:'cutoffs',cluster:'all',year:2010});
+});
+test('regional clusters summarize the saved Barro–Lee estimates without requiring spending pairs',()=>{
+  const data=JSON.parse(readRegionsFile(new URL('../web/data/research.json',import.meta.url)));
+  const values=regionalValues(data,2010);
+  assert.equal([...values.values()].filter(r=>r.value!=null).length,144);
+  assert.equal(clusterIds('all').size,CLUSTERS.reduce((n,c)=>n+c.members.length,0));
+  const west=clusterSummary(data,CLUSTERS.find(c=>c.id==='west'));
+  assert.equal(west.reported.length,11);
+  assert.deepEqual(west.missing.map(m=>m.id),['BFA','TCD','GIN','GNB','NGA']);
+  assert.equal(west.reported[0].id,'MLI');
+  const moz=clusterSummary(data,CLUSTERS.find(c=>c.id==='mozambique'));
+  assert.ok(moz.median>60&&moz.contrastMedian<20);
+});

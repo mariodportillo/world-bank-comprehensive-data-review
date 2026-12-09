@@ -1,4 +1,6 @@
 import {MAP_COLORS,WORLD_VIEW,readMapOptions,mapColor,mapData,locatedMapRows,clampMapView,zoomMapView,countryMapView} from './map-model.mjs?v=map-pinch';
+import {CLUSTERS,SCHOOLING_YEARS,readRegionOptions,regionalValues,clusterIds,clusterSummary} from './map-regions.mjs?v=regions';
+import {CLUSTER_CONTEXT} from './map-region-context.mjs?v=regions';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,10 +13,11 @@ const mapIndicators = {
 };
 
 export function createCountryMap({world,getData,getOptions,notebook,onSelect,onThresholds}) {
-  let state=readMapOptions(location.search,getData()),view=[...WORLD_VIEW],popupCountry=null, rowsById=new Map(),drag=null,suppressClick=false;
+  let state={...readMapOptions(location.search,getData()),...readRegionOptions(location.search)},view=[...WORLD_VIEW],popupCountry=null, rowsById=new Map(),drag=null,suppressClick=false;
   const host=$('country-map');
   const popup=$('map-popup');
   const locations=new Map([...world.locators,...world.features.filter(feature=>feature.id)].map(place=>[place.id,place]));
+  if(state.view==='regions')view=clusterView();
   $('map-popup-close').addEventListener('click',()=>{
     const id=popupCountry;
     popupCountry=null;
@@ -29,6 +32,7 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
   }
   function updatePopup(){
     const row=rowsById.get(popupCountry),point=locations.get(popupCountry)?.point;
+    if(state.view==='regions')return updateRegionPopup(row,point);
     const [left,topEdge,width,height]=frameView(view);
     const x=point?(point[0]-left)/width:-1,y=point?(point[1]-topEdge)/height:-1;
     popup.hidden=!row||x<0||x>1||y<0||y>1;
@@ -50,7 +54,7 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
   $('map-region').insertAdjacentHTML('beforeend',regions.map(([id,name])=>`<option value="${id}">${esc(name)}</option>`).join(''));
   function persist(){
     const url=new URL(location.href);
-    for(const [key,value] of Object.entries({mapQuestion:state.question,mapMetric:state.metric,mapRegion:state.region,mapCountry:state.country??'',mapMatches:state.onlyMatches}))url.searchParams.set(key,value);
+    for(const [key,value] of Object.entries({mapQuestion:state.question,mapMetric:state.metric,mapRegion:state.region,mapCountry:state.country??'',mapMatches:state.onlyMatches,mapView:state.view,mapCluster:state.cluster,mapYear:state.year}))url.searchParams.set(key,value);
     history.replaceState(null,'',url);
   }
   function metric(){return state.metric==='adult'&&state.question!=='noSchool'?'outcome':state.metric;}
@@ -66,6 +70,8 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
   }
   function rowFill(r){return !r?'#d4dce2':r.state==='below'?'#fff0c8':r.state==='missing'?'url(#map-missing-pattern)':mapColor(r.value,metric());}
   function render(){
+    syncViewControls();
+    if(state.view==='regions')return renderRegions();
     const options=getOptions(),data=getData();
     const context=mapData(data,notebook,options,{...state,metric:metric()});
     rowsById=new Map(context.rows.map(row=>[row.id,row]));
@@ -104,6 +110,93 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
     const label=selectedRow&&selectedLocation?`<text x="${selectedLocation.point[0]}" y="${selectedLocation.point[1]-10/(1000/view[2])}" data-map-label fill="#002244" stroke="#ffffff" stroke-width="3" paint-order="stroke" text-anchor="middle" font-size="${13/(1000/view[2])}" font-family="Arial, Helvetica, sans-serif" font-weight="700" pointer-events="none">${selectedId}</text>`:'';
     host.insertAdjacentHTML('afterbegin',`<svg viewBox="${view.join(' ')}" role="group" aria-label="Interactive Equal Earth world map. Colors show ${esc(metricName().toLowerCase())}. Gray means outside the selected result or region. Use country buttons or the country finder; navigation buttons zoom and pan."><defs><pattern id="map-missing-pattern" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" fill="#f8fafc"/><path d="M0 5L5 0" stroke="#8496a4" stroke-width="1"/></pattern></defs><rect class="map-ocean" x="0" y="0" width="1000" height="520"/>${base}${markers}${label}</svg>`);
     updateView();renderLegend();renderCountries();renderDetail();
+  }
+  // ---- Regional patterns view: every country with a Barro–Lee estimate, no spending pairing ----
+  function syncViewControls(){
+    const regions=state.view==='regions';
+    document.querySelectorAll('[data-map-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapView===state.view)));
+    $('map-region-controls').hidden=!regions;
+    $('map-cluster-card').hidden=!regions;
+    document.querySelector('.map-settings').hidden=regions;
+    $('map-live-controls').hidden=regions;
+    if(!regions)return;
+    $('map-clusters').innerHTML=[{id:'all',short:'All five'},...CLUSTERS].map(c=>`<button type="button" data-map-cluster="${c.id}" aria-pressed="${state.cluster===c.id}">${esc(c.short)}</button>`).join('');
+    $('map-years').innerHTML=`<span>Estimate year</span>${SCHOOLING_YEARS.map(y=>`<button type="button" data-map-year="${y}" aria-pressed="${state.year===y}">${y}</button>`).join('')}`;
+  }
+  function clusterView(){
+    const bounds=[...clusterIds(state.cluster)].map(id=>world.features.find(f=>f.id===id)?.focusBounds).filter(Boolean);
+    if(!bounds.length)return [...WORLD_VIEW];
+    const b=[Math.min(...bounds.map(v=>v[0])),Math.min(...bounds.map(v=>v[1])),Math.max(...bounds.map(v=>v[2])),Math.max(...bounds.map(v=>v[3]))];
+    const width=Math.max(160,(b[2]-b[0])*1.25,(b[3]-b[1])*1.25/.52);
+    return clampMapView([(b[0]+b[2]-width)/2,(b[1]+b[3]-width*.52)/2,width]);
+  }
+  function regionMembership(id){
+    return CLUSTERS.filter(c=>c.members.includes(id)).map(c=>c.title);
+  }
+  function updateRegionPopup(row,point){
+    const [left,topEdge,width,height]=frameView(view);
+    const x=point?(point[0]-left)/width:-1,y=point?(point[1]-topEdge)/height:-1;
+    popup.hidden=!row||x<0||x>1||y<0||y>1;
+    if(popup.hidden)return;
+    $('map-popup-name').textContent=row.name;
+    $('map-popup-value').textContent=row.value==null?`No Barro–Lee estimate for ${state.year}`:`${f(row.value)}% of people age 15+ had no formal schooling in ${state.year}`;
+    const trend=row.start!=null&&row.end!=null?`1990: ${f(row.start,1)}% → 2010: ${f(row.end,1)}%`:'No 1990–2010 trend in this extract';
+    const member=regionMembership(row.id);
+    $('map-popup-scope').textContent=`${trend}${member.length?` · ${member.join(', ')}`:''}`;
+    const half=popup.offsetWidth/2+6;
+    popup.style.left=`${Math.min(host.clientWidth-half,Math.max(half,x*host.clientWidth))}px`;
+    const top=y*host.clientHeight;
+    popup.classList.toggle('map-popup-below',top<popup.offsetHeight+18);
+    popup.style.top=`${top}px`;
+  }
+  function regionDescription(row,name){
+    if(!row)return `${name} · No Barro–Lee estimate in this extract`;
+    const member=regionMembership(row.id);
+    return `${row.name} · ${row.value==null?`No estimate for ${state.year}`:`${f(row.value)}% with no formal schooling in ${state.year}`}${member.length?` · Part of ${member.join(', ')}`:''}`;
+  }
+  function renderRegions(){
+    const data=getData(),values=regionalValues(data,state.year),highlighted=clusterIds(state.cluster),focused=state.cluster!=='all';
+    rowsById=new Map();
+    for(const feature of world.features)if(feature.id)rowsById.set(feature.id,values.get(feature.id)??{id:feature.id,name:feature.name,value:null,start:null,end:null});
+    for(const point of world.locators)if(values.has(point.id))rowsById.set(point.id,values.get(point.id));
+    host.replaceChildren(popup);
+    const fill=row=>row?.value==null?'url(#map-missing-pattern)':mapColor(row.value);
+    const base=world.features.map(feature=>{
+      const row=rowsById.get(feature.id),selected=feature.id&&feature.id===state.country;
+      const dim=focused&&!highlighted.has(feature.id);
+      return `<path d="${feature.path}" fill="${fill(row)}" fill-rule="evenodd" class="map-country-shape ${feature.id?'map-interactive':''} ${dim?'map-cluster-dim':''} ${selected?'map-selected':''}" ${feature.id?`data-map-country="${feature.id}" role="button" tabindex="0" aria-pressed="${Boolean(selected)}" aria-label="${esc(regionDescription(values.get(feature.id),feature.name))}"`:''}></path>`;
+    }).join('');
+    // Outlines go on top so neighboring fills cannot cover them.
+    const outlines=world.features.filter(f=>highlighted.has(f.id)).map(feature=>`<path d="${feature.path}" fill="none" class="map-cluster-outline ${values.get(feature.id)?.value==null?'map-cluster-outline-missing':''}" pointer-events="none"></path>`).join('');
+    const markers=world.locators.filter(p=>values.has(p.id)&&!world.features.some(f=>f.id===p.id)).map(point=>{
+      const row=values.get(point.id);
+      return `<g class="map-interactive ${focused&&!highlighted.has(point.id)?'map-cluster-dim':''}" data-map-country="${row.id}" role="button" tabindex="0" aria-label="${esc(regionDescription(row,row.name))}"><circle data-marker-hit cx="${point.point[0]}" cy="${point.point[1]}" r="12" fill="transparent"/><circle data-map-marker class="map-marker" cx="${point.point[0]}" cy="${point.point[1]}" r="5" fill="${fill(row)}"/></g>`;
+    }).join('');
+    const reported=[...values.values()].filter(r=>r.value!=null).length;
+    $('map-heading').textContent='Where missed schooling clusters';
+    $('map-source').textContent=`Barro–Lee estimates via the World Bank · ${reported} countries with a ${state.year} estimate · Every estimate is shown, including countries without a matched spending year · Extract ${data.retrievedAt.slice(0,10)}`;
+    host.insertAdjacentHTML('afterbegin',`<svg viewBox="${view.join(' ')}" role="group" aria-label="Equal Earth world map. Colors show the share of people age 15 and older with no formal schooling in ${state.year}. Thick orange outlines mark the highlighted regional cluster; dashed outlines mark cluster countries with no estimate."><defs><pattern id="map-missing-pattern" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" fill="#f8fafc"/><path d="M0 5L5 0" stroke="#8496a4" stroke-width="1"/></pattern></defs><rect class="map-ocean" x="0" y="0" width="1000" height="520"/>${base}${outlines}${markers}</svg>`);
+    updateView();
+    $('map-legend').innerHTML=`<span class="map-legend-title">People age 15+ with no formal schooling, ${state.year} (%) · Higher values are darker</span>${[0,20,40,60,80].map((n,i)=>`<span><i style="background:${MAP_COLORS[i]}"></i>${n}${i===4?'–100':`–<${n+20}`}</span>`).join('')}<span><i class="map-missing"></i>No Barro–Lee estimate</span><span><i class="map-outline-swatch"></i>Highlighted cluster</span><span><i class="map-outline-swatch map-outline-swatch-missing"></i>Cluster country, no estimate</span>`;
+    renderClusterCard(data);
+  }
+  function countryButtons(rows){
+    return rows.map(r=>`<button type="button" class="map-cluster-country" data-map-pick="${r.id}">${esc(r.name)} <b>${r.value==null?'—':f(r.value,1)+'%'}</b></button>`).join('');
+  }
+  function renderClusterCard(data){
+    const card=$('map-cluster-card');
+    if(state.cluster==='all'){
+      const rows=CLUSTERS.map(c=>({c,s:clusterSummary(data,c,state.year)}));
+      card.innerHTML=`<p class="eyebrow">Five regional patterns · ${state.year}</p><h3>Missed schooling is concentrated, not scattered</h3><p>${esc(CLUSTER_CONTEXT.all)}</p><ul class="map-cluster-list">${rows.map(({c,s})=>`<li><button type="button" class="text-button" data-map-cluster="${c.id}">${esc(c.title)}</button><span>${s.reported.length===1?`${f(s.median,1)}%`:`median ${f(s.median,1)}% · range ${f(s.min,1)}–${f(s.max,1)}%`}</span></li>`).join('')}</ul><p class="chart-note">Medians use the ${state.year} estimate of each outlined country that has one. Select a cluster to zoom in and read its context.</p>`;
+      return;
+    }
+    const cluster=CLUSTERS.find(c=>c.id===state.cluster),s=clusterSummary(data,cluster,state.year),ctx=CLUSTER_CONTEXT[cluster.id];
+    const stat=s.reported.length===1?`${f(s.median,1)}%`:`${f(s.median,1)}%`;
+    card.innerHTML=`<p class="eyebrow">Regional pattern · ${state.year}</p><h3>${esc(cluster.title)}</h3>
+      <div class="country-values"><div><span>${stat}</span><small>${s.reported.length===1?`of people age 15+ in ${esc(s.reported[0].name)} had no formal schooling`:`median share with no formal schooling across ${s.reported.length} countries`}</small></div><div><span>${f(s.start,1)}% → ${f(s.end,1)}%</span><small>average share, 1990 to 2010</small></div>${s.contrast.length?`<div><span>${f(s.contrastMedian,1)}%</span><small>median for the nearby comparison countries</small></div>`:''}</div>
+      ${ctx.map(p=>`<p>${p}</p>`).join('')}
+      <p class="map-cluster-caption">Outlined countries, highest share first</p><div class="map-cluster-countries">${countryButtons(s.reported)}${s.missing.map(m=>`<button type="button" class="map-cluster-country map-cluster-country-missing" data-map-pick="${m.id}">${esc(m.name)} <b>no estimate</b></button>`).join('')}</div>
+      ${s.contrast.length?`<p class="map-cluster-caption">Nearby for comparison</p><div class="map-cluster-countries">${countryButtons(s.contrast)}</div>`:''}`;
   }
   function renderLegend(){
     const breaks=metric()==='spending'?[0,2,4,6,8]:[0,20,40,60,80];
@@ -157,6 +250,7 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
     state.country=id||null;
     popupCountry=showPopup?id:null;
     persist();
+    if(state.view==='regions'){render();if(keyboard)host.querySelector(`[data-map-country="${id}"]`)?.focus({preventScroll:true});return;}
     if(id&&!rowsById.get(id).noPair)onSelect(state.question,id);
     else render();
     if(keyboard)host.querySelector(`[data-map-country="${id}"]`)?.focus({preventScroll:true});
@@ -247,6 +341,26 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
     else view=clampMapView([view[0]+(action==='east'?1:action==='west'?-1:0)*view[2]*.22,view[1]+(action==='south'?1:action==='north'?-1:0)*view[3]*.22,view[2]]);
     updateView();
   }));
+  document.querySelectorAll('[data-map-view]').forEach(button=>button.addEventListener('click',()=>{
+    if(state.view===button.dataset.mapView)return;
+    state.view=button.dataset.mapView;popupCountry=null;
+    view=state.view==='regions'?clusterView():[...WORLD_VIEW];
+    persist();render();
+  }));
+  $('map-figure-controls').addEventListener('click',event=>{
+    const cluster=event.target.closest('[data-map-cluster]'),year=event.target.closest('[data-map-year]');
+    if(cluster){state.cluster=cluster.dataset.mapCluster;popupCountry=null;view=clusterView();persist();render();}
+    if(year){state.year=Number(year.dataset.mapYear);persist();render();}
+  });
+  $('map-cluster-card').addEventListener('click',event=>{
+    const cluster=event.target.closest('[data-map-cluster]'),pick=event.target.closest('[data-map-pick]');
+    if(cluster){state.cluster=cluster.dataset.mapCluster;popupCountry=null;view=clusterView();persist();render();}
+    if(pick){choose(pick.dataset.mapPick,true);}
+  });
+  document.querySelectorAll('[data-show-cluster]').forEach(button=>button.addEventListener('click',()=>{
+    state.view='regions';state.cluster=button.dataset.showCluster;popupCountry=null;view=clusterView();persist();render();
+    $('map-heading').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  }));
   $('map-question').addEventListener('change',()=>{state.question=$('map-question').value;render();persist();});
   $('map-metric').addEventListener('change',()=>{state.metric=$('map-metric').value;persist();render();});
   $('map-region').addEventListener('change',()=>{state.region=$('map-region').value;render();persist();});
@@ -263,6 +377,6 @@ export function createCountryMap({world,getData,getOptions,notebook,onSelect,onT
       persist();
     },
     initial:state,
-    restore(){state=readMapOptions(location.search,getData());popupCountry=null;view=[...WORLD_VIEW];return state;}
+    restore(){state={...readMapOptions(location.search,getData()),...readRegionOptions(location.search)};popupCountry=null;view=state.view==='regions'?clusterView():[...WORLD_VIEW];return state;}
   };
 }

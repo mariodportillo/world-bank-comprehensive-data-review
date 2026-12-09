@@ -1,6 +1,6 @@
 import {indexMetric, leastSquares, trajectories, TRAJECTORIES} from './analysis.mjs?v=trajectories';
 import {readStoryOptions,storyResult,matrixRows,savedRowsCSV} from './notebook-model.mjs?v=schooling-groups';
-import {createCountryMap} from './country-map.mjs?v=full-map-frame';
+import {createCountryMap} from './country-map.mjs?v=regions';
 
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -35,6 +35,8 @@ The website uses Solid Blue (#002244), Bright Blue (#009FDA), white, and derived
 
 The **Map** section is a fourth, linked visualization. It defaults to the World Bank API spending and no-schooling comparison. Hatching identifies countries without matched reporting years or a value for the selected measure. The map and article share the notebook/API source switch and threshold settings. Select a different country group to map the youth top five or adult bottom ten; API mode uses the full eligible sample for that question. Change the color measure between the selected outcome, spending as % GDP, and (for the schooling group) adult-literacy context.
 
+A **Regional patterns in missed schooling** toggle recolors the map by the raw Barro–Lee no-schooling estimate for every country (1990–2010, five-year steps), without requiring a matched spending year. It outlines five regional clusters (West Africa, Central Africa and the Great Lakes, North Africa and the Middle East, South Asia, and Mozambique against its neighbors), zooms to the selected cluster, and shows a cited context card. Cluster definitions live in `web/map-regions.mjs`; card text lives in `web/map-region-context.mjs`. The view, cluster and year are recorded in the URL (`mapView`, `mapCluster`, `mapYear`).
+
 Use the region filter, country-name/code finder, keyboard-selectable country shapes, zoom/pan buttons, drag-to-pan, reset, and **Zoom to this country**. Selection updates the corresponding article chapter. Map group, metric, region, selected country and cutoff-muting settings are recorded in the URL alongside the story settings. Regions follow the saved World Bank country catalog.
 
 Colors use fixed, labeled bins: outcome/context percentages in 20-point bands, and spending in 2-point GDP bands (last bin 8%+). The darkest shade means a higher value, not better educational performance. Gray means outside the selected result/region; pale peach means below the current cutoffs; hatching means no reported value for the selected measure. Reported zero receives the lowest data color. Optional adult-literacy context retains its own reporting years when only some spending–schooling pair years have literacy observations.
@@ -102,7 +104,7 @@ The main notebook queries average each series over all its available years and t
 - `web/analysis.mjs`: pure matched-year API analysis, correlation, state validation and analytical CSV.
 - `web/story.mjs`, `notebook-model.mjs`: notebook-first narrative, source switching, three distinct chart forms and source-specific findings.
 - `web/notebook-archive.mjs`: searchable saved results, original SQL and CSV exports.
-- `web/country-map.mjs`, `map-model.mjs`: linked map interactions, source-aware country joins, value states and bounded pan/zoom.
+- `web/country-map.mjs`, `map-model.mjs`, `map-regions.mjs`: linked map interactions, regional cluster summaries, source-aware country joins, value states and bounded pan/zoom.
 - `scripts/prepare-map.py`: reproducible local basemap preparation.
 - `web/world-bank.mjs`: shared source-specific, paginated API client.
 - `web/explorer.html`, `app.mjs`, `styles.css`, `data-utils.mjs`: general indicator library/explorer.
